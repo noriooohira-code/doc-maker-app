@@ -587,7 +587,7 @@ const ROAD_USE = {
     }
     if (k === 'att_map' || k === 'att_plan') { this.normalize(current.data); renderDrawings(); }
   },
-  need() { return { station: '警察署', purpose: '道路使用の目的', place: '場所又は区間', startDate: '開始日', endDate: '終了日', method: '方法又は形態', managerName: '現場責任者の氏名' }; },
+  need() { return { purpose: '道路使用の目的', place: '場所又は区間', station: '警察署', startDate: '開始日', endDate: '終了日', method: '方法又は形態', managerName: '現場責任者の氏名' }; },
   pages() { return [['form', '申請書'], ['map', '位置図'], ['plan', '安全対策図']]; },
   /* 図面の添付は3択（app：アプリで作って添付／ext：別に用意して添付／none：添付しない）。前の版のデータ（付ける・付けないのチェック）から読み替える */
   normalize(d) {
@@ -653,12 +653,8 @@ const ROAD_USE = {
     const managers = (profile.managers || []).map((m, i) => `<button type="button" class="chip" data-mgr="${i}">${esc(m.name)}</button>`).join('');
     return `
     <fieldset>
-      <legend>申請先・申請者</legend>
-      <div class="row">
-        <div><label class="f">申請日</label><input type="date" data-k="applyDate"></div>
-        <div><label class="f">警察署<span class="req">必須</span></label><input type="text" data-k="station" list="stationList" placeholder="例：愛知県守山警察署"></div>
-      </div>
-      <p class="hint">申請先は、道路を使う場所を受け持つ警察署です。（会社の所在地ではありません）</p>
+      <legend>申請者</legend>
+      <label class="f">申請日</label><input type="date" data-k="applyDate">
       <label class="f">申請者 住所</label><input type="text" data-k="applicantAddress">
       <label class="f">申請者 氏名（法人は名称と代表者）</label><textarea data-k="applicantName" rows="2"></textarea>
       <label class="f">申請者 電話</label><input type="tel" data-k="applicantTel">
@@ -679,8 +675,11 @@ const ROAD_USE = {
       </div>
       <label class="f">場所又は区間<span class="req">必須</span></label>
       <textarea data-k="place" rows="2" placeholder="例：名古屋市守山区〇〇町1丁目2番3号先　市道〇〇線 歩道上"></textarea>
-      <div class="hint" id="stationHint" style="color:var(--accent)"></div>
       <p class="hint">住所の後ろに「先（さき）」を付けるのが一般的です（その番地の前の道路、という意味）。区間のときは「〇〇番地先から〇〇番地先まで」。</p>
+      <label class="f">申請先の警察署<span class="req">必須</span></label>
+      <input type="text" data-k="station" list="stationList" placeholder="上の住所を入れると自動で入ります">
+      <div class="hint" id="stationHint" style="color:var(--accent)"></div>
+      <p class="hint">申請先は、道路を使う場所を受け持つ警察署です（会社の所在地ではありません）。愛知県内は、上の住所から自動で入ります。違うときは打ち直せます。</p>
     </fieldset>
 
     <fieldset>
@@ -1010,7 +1009,7 @@ function carDim(v) {
 const GARAGE = {
   label: '車庫証明（保管場所証明申請書）',
   titleEx: '営業車 ハイエース 車庫証明',
-  need() { return { station: '警察署', carName: '車名', model: '型式', chassis: '車台番号', len: '長さ', wid: '幅', hgt: '高さ', applicantAddress: '申請者の住所', applicantName: '申請者の氏名', homeAddr: '使用の本拠の位置', parkAddr: '保管場所の位置' }; },
+  need() { return { carName: '車名', model: '型式', chassis: '車台番号', len: '長さ', wid: '幅', hgt: '高さ', applicantAddress: '申請者の住所', applicantName: '申請者の氏名', homeAddr: '使用の本拠の位置', parkAddr: '保管場所の位置', station: '警察署' }; },
   pages(d) { const rk = this.rightKind(d); return [['form', '申請書'], ['zu', '所在図・配置図'], ...(rk ? [['right', rk === 'jinin' ? '自認書' : '使用承諾証明書']] : [])]; },
   onRefresh(d) {
     for (const [k] of DIMS) {
@@ -1042,11 +1041,7 @@ const GARAGE = {
     <fieldset>
       <legend>出すもの（愛知県）</legend>
       <p class="hint" style="margin-top:0">申請書2通、所在図・配置図1通、自認書か使用承諾証明書1通。手数料は2,300円。出す先は、保管場所（車庫）を受け持つ警察署の交通課です。</p>
-      <div class="row">
-        <div><label class="f">申請日</label><input type="date" data-k="applyDate"></div>
-        <div><label class="f">警察署<span class="req">必須</span></label><input type="text" data-k="station" list="stationList" placeholder="例：愛知県守山警察署"></div>
-      </div>
-      <div class="hint" id="stationHint" style="color:var(--accent)"></div>
+      <label class="f">申請日</label><input type="date" data-k="applyDate">
     </fieldset>
 
     <fieldset>
@@ -1083,6 +1078,10 @@ const GARAGE = {
       <input type="text" data-k="parkAddr" placeholder="例：名古屋市中区丸の内1丁目2番3号 丸の内駐車場No.2">
       <div class="chips" data-chips="parkAddr"><button type="button" class="chip" data-copy="homeAddr">使用の本拠と同じ</button></div>
       <p class="hint">住所のあとに空白を入れて、建物名や駐車場名を続けて書けます。保管場所は、使用の本拠から直線で2km以内が条件です。</p>
+      <label class="f">申請先の警察署<span class="req">必須</span></label>
+      <input type="text" data-k="station" list="stationList" placeholder="上の住所を入れると自動で入ります">
+      <div class="hint" id="stationHint" style="color:var(--accent)"></div>
+      <p class="hint">申請先は、保管場所を受け持つ警察署です。愛知県内は、保管場所の住所から自動で入ります。</p>
     </fieldset>
 
     <fieldset>
