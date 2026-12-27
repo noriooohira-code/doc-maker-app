@@ -10,57 +10,107 @@
     --accent: #0b5cad; --accent-weak: #e7f0fb; --warn: #b35900; --warn-bg: #fff4e5; --err: #c62828;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Yu Gothic UI", "Hiragino Sans", "Meiryo", sans-serif; color: var(--ink); background: var(--bg); font-size: 14px; }
+  body { margin: 0; font-family: "Yu Gothic UI", "Hiragino Sans", "Meiryo", sans-serif; color: var(--ink); background: var(--bg); font-size: 15px; }
   header { display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
   header h1 { font-size: 17px; margin: 0; white-space: nowrap; }
   nav { display: flex; gap: 4px; }
-  nav button { border: 0; background: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font: inherit; color: var(--sub); }
+  nav button { border: 0; background: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 14px; color: var(--sub); }
+  nav button:hover { background: var(--bg); color: var(--ink); }
+  nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   nav button.active { background: var(--accent-weak); color: var(--accent); font-weight: bold; }
+  nav button.active:hover { background: var(--accent-weak); color: var(--accent); }
   .spacer { flex: 1; }
   .btn { border: 1px solid var(--line); background: #fff; padding: 7px 14px; border-radius: 6px; cursor: pointer; font: inherit; white-space: nowrap; }
   .btn:hover { background: var(--bg); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .btn.primary:hover { filter: brightness(1.1); }
-  .btn.small { padding: 3px 9px; font-size: 12px; }
+  .btn.small { padding: 3px 9px; font-size: 13px; }
   .btn.danger { color: var(--err); }
+  .btn.danger:hover { background: #fdecec; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
   .view { display: none; }
   .view.active { display: block; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; z-index: 40; box-shadow: 0 4px 16px rgba(0,0,0,.18); opacity: 0; pointer-events: none; transition: opacity .2s; max-width: min(520px, calc(100vw - 32px)); }
+  .toast.show { opacity: 1; }
+  .toast.err { background: var(--err); }
 
   /* 作成画面 */
-  .editor { display: grid; grid-template-columns: minmax(380px, 520px) 1fr; height: calc(100vh - 55px); }
+  #view-editor.active { display: flex; flex-direction: column; height: calc(100vh - var(--hh, 55px)); }
+  .editor { display: grid; grid-template-columns: minmax(380px, 520px) 1fr; flex: 1; min-height: 0; }
   .form { overflow-y: auto; padding: 16px 20px 60px; background: #fff; border-right: 1px solid var(--line); }
   .preview-wrap { overflow: auto; padding: 24px; }
   .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
-  .toolbar select, .toolbar input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
-  fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px 14px; margin: 0 0 14px; }
-  legend { font-weight: bold; padding: 0 6px; }
-  label.f { display: block; margin-top: 10px; font-size: 12px; color: var(--sub); }
+  .toolbar select { width: auto; flex: 1; min-width: 0; margin-top: 0; }
+  .toolbar select, .toolbar input { font: inherit; font-size: 16px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px 14px; margin: 0 0 14px; min-width: 0; }
+  legend { font-weight: bold; padding: 0 6px; font-size: 16px; }
+  label.f { display: block; margin-top: 10px; font-size: 14px; color: var(--sub); }
   label.f .req { color: var(--err); margin-left: 4px; }
   input[type=text], input[type=tel], input[type=date], input[type=time], input[type=number], select, textarea {
-    width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; margin-top: 3px; background: #fff;
+    width: 100%; max-width: 100%; min-width: 0; font: inherit; font-size: 16px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; margin-top: 3px; background: #fff;
   }
   textarea { resize: vertical; min-height: 60px; line-height: 1.5; }
   input.missing, textarea.missing, select.missing { border-color: var(--err); background: #fff6f6; }
   .row { display: flex; gap: 8px; }
-  .row > * { flex: 1; }
+  .row > * { flex: 1; min-width: 0; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+  .chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 3px 10px; font-size: 13px; cursor: pointer; }
   .chip:hover { border-color: var(--accent); color: var(--accent); }
   .checks label { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
-  .hint { font-size: 12px; color: var(--sub); margin-top: 4px; }
+  .hint { font-size: 13px; color: var(--sub); margin-top: 4px; }
   .builder { background: var(--bg); border-radius: 6px; padding: 8px 10px 10px; margin-top: 8px; }
-  .builder summary { cursor: pointer; font-size: 13px; color: var(--accent); }
+  .builder summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   .alerts { margin-bottom: 12px; }
-  .alert { background: var(--warn-bg); color: var(--warn); border-radius: 6px; padding: 6px 10px; margin-bottom: 6px; font-size: 13px; }
+  .alert { background: var(--warn-bg); color: var(--warn); border-radius: 6px; padding: 6px 10px; margin-bottom: 6px; font-size: 14px; }
   .alert.err { background: #fdecec; color: var(--err); }
 
   /* 一覧 */
-  .list-page, .settings-page { max-width: 960px; margin: 24px auto; padding: 0 20px; }
+  .list-page, .settings-page { max-width: 960px; margin: 24px auto; padding: 0 20px 40px; }
+  .page-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .page-head h2 { font-size: 18px; margin: 0; }
+  .page-head .meta { font-size: 13px; color: var(--sub); }
+  .list-controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .list-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .search-wrap { position: relative; flex: 1; min-width: min(100%, 220px); }
+  .search-wrap input { width: 100%; padding-right: 34px; margin-top: 0; }
+  .search-clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--sub); width: 28px; height: 28px; border-radius: 6px; cursor: pointer; font: inherit; line-height: 1; display: none; }
+  .search-wrap.has-value .search-clear { display: inline-flex; align-items: center; justify-content: center; }
+  .search-clear:hover { background: var(--bg); color: var(--ink); }
+  .search-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .list-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .list-filters .chip { border-radius: 6px; padding: 5px 11px; font-size: 13px; background: #fff; }
+  .list-filters .chip[aria-pressed="true"] { background: var(--accent-weak); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .list-filters .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .backup-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+  .backup-bar .hint { margin: 0; flex: 1; min-width: 200px; color: #4b5563; }
+  .list-status { min-height: 1.2em; font-size: 12px; color: var(--sub); margin: 0 0 8px; }
   table.list { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   table.list th, table.list td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
-  table.list th { background: var(--bg); font-size: 12px; color: var(--sub); }
+  table.list th { background: var(--bg); font-size: 12px; color: var(--sub); font-weight: 600; }
+  table.list tbody tr { cursor: pointer; transition: background .12s; }
+  table.list tbody tr:hover, table.list tbody tr:focus-within { background: #f3f7fc; }
+  table.list tbody tr:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+  table.list tbody tr:last-child td { border-bottom: 0; }
   table.list td.actions { white-space: nowrap; text-align: right; }
-  .empty { padding: 40px; text-align: center; color: var(--sub); background: #fff; border: 1px dashed var(--line); border-radius: 8px; }
+  table.list td.actions .btn { margin-left: 4px; }
+  .type-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--accent-weak); color: var(--accent); white-space: nowrap; }
+  .type-badge.garage { background: #eef6ee; color: #1b6b2a; }
+  .empty { padding: 48px 24px; text-align: center; color: var(--sub); background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+  .empty-title { margin: 0 0 6px; font-size: 16px; color: var(--ink); font-weight: 700; }
+  .empty p { margin: 0 auto 16px; max-width: 36em; line-height: 1.55; color: #4b5563; }
+  .empty-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .doc-cards { display: none; }
+  .doc-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
+  .doc-card:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .doc-card-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 6px; }
+  .doc-card-top b { font-size: 15px; }
+  .doc-card .place { color: #4b5563; font-size: 13px; margin: 0 0 10px; line-height: 1.4; }
+  .doc-card-meta { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 12px; color: var(--sub); margin-bottom: 12px; }
+  .doc-card-meta dt { color: #6b7280; }
+  .doc-card-meta dd { margin: 0; color: var(--ink); }
+  .doc-card-actions { display: flex; flex-wrap: wrap; gap: 6px; }
   .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; }
   .card h2 { font-size: 15px; margin: 0 0 8px; }
 
@@ -71,7 +121,6 @@
     font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "MS Mincho", serif; font-size: 10.5pt; line-height: 1.45;
     position: relative;
   }
-  .sheet .copy-mark { position: absolute; top: 9mm; right: 18mm; border: 1px solid #000; padding: 0 3mm; font-size: 10pt; }
   .sheet .form-no { font-size: 9pt; }
   .sheet h3 { text-align: center; font-size: 17pt; letter-spacing: 0.4em; margin: 2mm 0 3mm; font-weight: normal; }
   .sheet .date-line { text-align: right; margin-bottom: 3mm; }
@@ -143,13 +192,15 @@
   /* --- 図面（位置図・現場図） --- */
   .sheet { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .dsheet.off > :not(.dbar) { opacity: .25; pointer-events: none; }
-  .dbar { font-family: "Yu Gothic UI", "Meiryo", sans-serif; font-size: 12px; line-height: 1.3; color: var(--ink); display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  .dbar { font-family: "Yu Gothic UI", "Meiryo", sans-serif; font-size: 13px; line-height: 1.3; color: var(--ink); display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
     background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin-bottom: 6px; }
-  .dbar input[type=text] { width: 240px; margin: 0; padding: 3px 6px; }
+  .dbar input[type=text] { width: 240px; margin: 0; padding: 3px 6px; font-size: 13px; }
+  .dbar select { width: auto; margin: 0; padding: 2px 4px; font-size: 13px; }
   .dbar input[type=range] { vertical-align: middle; }
   .dbar .hint { margin: 0; }
   #planProps { height: 38px; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
   #planProps input[type=text] { width: 180px; }
+  #planProps { font-size: 12px; }
   .sheet h3.dtitle { font: bold 16pt "Yu Gothic UI", "Meiryo", sans-serif; letter-spacing: 0; margin: 0 0 3mm; }
   .dhead { display: grid; grid-template-columns: 28mm 1fr; border: 1.5px solid #000; border-bottom: 0; margin-bottom: 3mm; font: 9.5pt/1.4 "Yu Gothic UI", "Meiryo", sans-serif; }
   .dhead > div { border-bottom: 1.5px solid #000; padding: 1.3mm 3mm; }
@@ -233,6 +284,40 @@
   .sheet table.g-s th, .sheet table.g-s td { border: 1px solid #000; font-weight: normal; padding: 1.5mm 3mm; vertical-align: middle; }
   .sheet table.g-s th { width: 48mm; letter-spacing: 0.4em; }
 
+  /* ===== 保存・印刷の固定バー、進み具合、プレビューのタブ、案内 ===== */
+  .actbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 20px; background: #fff; border-bottom: 1px solid var(--line); flex: none; }
+  .actbar .state { font-size: 13px; color: var(--sub); }
+  .actbar .state.err { color: var(--err); font-weight: bold; }
+  .mtabs { display: none; }
+  .ptabs { position: sticky; top: 0; z-index: 4; display: flex; gap: 4px; flex-wrap: wrap; margin: -24px -24px 16px; padding: 8px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .ptabs button, .mtabs button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 12px; font: inherit; font-size: 14px; cursor: pointer; color: var(--sub); }
+  .ptabs button[aria-selected="true"], .mtabs button[aria-selected="true"] { background: var(--accent-weak); border-color: var(--accent); color: var(--accent); font-weight: bold; }
+  .ptabs button:focus-visible, .mtabs button:focus-visible, .jump:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media screen { .sheet.pg-hide { display: none; } }
+  .prog { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 12px; font-size: 14px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: bold; border-radius: 4px; padding: 1px 7px; border: 1px solid currentColor; background: #fff; white-space: nowrap; }
+  .tag.todo { color: var(--err); }
+  .tag.chk { color: var(--warn); }
+  .tag.done { color: #1b6b2a; }
+  .todolist { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+  .jump { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 2px 9px; font: inherit; font-size: 13px; cursor: pointer; color: var(--accent); text-decoration: underline; }
+  .alert .jump { margin-left: 6px; }
+  .ferr { color: var(--err); font-size: 13px; margin-top: 2px; }
+  .ferr:empty { display: none; }
+  input.invalid { border-color: var(--err); background: #fff6f6; }
+  .notice { background: var(--accent-weak); border: 1px solid #b9d3f0; border-radius: 6px; padding: 8px 10px; margin-top: 10px; font-size: 14px; }
+  .notice.warn { background: var(--warn-bg); border-color: #f0c58a; color: #7a3d00; }
+  .notice .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .cmp > div { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; white-space: pre-wrap; font-size: 13px; color: var(--ink); min-width: 0; word-break: break-all; }
+  .cmp b { display: block; font-size: 12px; color: var(--sub); }
+  dialog.dlg { border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; width: 560px; max-width: calc(100vw - 24px); font-size: 15px; color: var(--ink); }
+  dialog.dlg::backdrop { background: rgba(0,0,0,.35); }
+  dialog.dlg h2 { font-size: 17px; margin: 0 0 8px; }
+  dialog.dlg h3 { font-size: 14px; margin: 12px 0 4px; }
+  dialog.dlg ul { margin: 0; padding-left: 1.3em; }
+  dialog.dlg .btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+
   nav button { white-space: nowrap; }
   /* せまい画面（スマホ・タブレット縦）：入力欄の下にプレビューを並べる */
   @media screen and (max-width: 820px) {
@@ -241,9 +326,27 @@
     .editor { grid-template-columns: minmax(0, 1fr); height: auto; }
     .form { overflow: visible; padding: 12px 12px 24px; border-right: 0; border-bottom: 1px solid var(--line); }
     .preview-wrap { padding: 12px; }
-    .list-page, .settings-page { margin: 12px auto; padding: 0 12px; }
-    #listBody { overflow-x: auto; }
-    table.list { min-width: 620px; }
+    .list-page, .settings-page { margin: 12px auto; padding: 0 12px 32px; }
+    .list-table-wrap { display: none; }
+    .doc-cards { display: block; }
+    .backup-bar { flex-direction: column; align-items: stretch; }
+    .backup-bar .btn, .backup-bar label.btn { width: 100%; text-align: center; }
+    /* スマホ：保存・印刷は画面の下に固定。入力とプレビューは切り替えて見る */
+    #view-editor.active { display: block; height: auto; padding-bottom: 88px; }
+    .actbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); border-bottom: 0; box-shadow: 0 -2px 8px rgba(0,0,0,.08); }
+    .actbar .store-note { display: none; }
+    .mtabs { display: flex; gap: 6px; position: sticky; top: 0; z-index: 9; background: #fff; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+    .mtabs button { flex: 1; padding: 8px; }
+    body.pane-prev .form { display: none; }
+    body:not(.pane-prev) .preview-wrap { display: none; }
+    .ptabs { position: static; margin: -12px -12px 12px; padding: 8px 12px; }
+    html { scroll-padding-bottom: 100px; }
+    .toast { bottom: 100px; }
+    .cmp { grid-template-columns: 1fr; }
+  }
+  @media screen and (max-width: 560px) {
+    .row:not(.checks) { flex-wrap: wrap; }
+    .row:not(.checks) > * { flex: 1 1 100% !important; }
   }
   @media print {
     @page { size: A4; margin: 0; }
@@ -251,7 +354,7 @@
     .sheet.land { min-height: 209mm !important; }
     body { background: #fff; }
     header, .form, .no-print, .view:not(#view-editor) { display: none !important; }
-    #view-editor { display: block !important; }
+    #view-editor { display: block !important; height: auto !important; padding: 0 !important; }
     .editor { display: block; height: auto; }
     .preview-wrap { padding: 0; overflow: visible; }
     .sheet { box-shadow: none; margin: 0; page-break-after: always; min-height: 296mm; }
@@ -264,35 +367,48 @@
 <body>
 <header>
   <h1>書類作成アプリ</h1>
-  <nav>
-    <button data-view="editor" class="active">作成</button>
-    <button data-view="list">保存した書類</button>
-    <button data-view="settings">会社情報・設定</button>
+  <nav role="tablist" aria-label="画面の切り替え">
+    <button type="button" role="tab" data-view="editor" class="active" aria-selected="true" id="tab-editor" aria-controls="view-editor">作成</button>
+    <button type="button" role="tab" data-view="list" aria-selected="false" id="tab-list" aria-controls="view-list">保存した書類</button>
+    <button type="button" role="tab" data-view="settings" aria-selected="false" id="tab-settings" aria-controls="view-settings">会社情報・設定</button>
   </nav>
-  <div class="spacer"></div>
-  <span id="saveState" class="hint"></span>
 </header>
+<div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
 
 <!-- ===== 作成画面 ===== -->
-<section id="view-editor" class="view active">
+<section id="view-editor" class="view active" role="tabpanel" aria-labelledby="tab-editor">
+  <div class="actbar no-print">
+    <button type="button" class="btn" id="btnSave">保存</button>
+    <button type="button" class="btn primary" id="btnPrint" title="印刷画面で「PDFに保存」を選ぶとPDFになります">PDFで保存 / 印刷</button>
+    <span id="saveState" class="state" aria-live="polite"></span>
+    <span class="spacer"></span>
+    <span id="progShort" class="state"></span>
+    <span class="state store-note">保存先：この端末のブラウザの中</span>
+  </div>
+  <div class="mtabs no-print" role="tablist" aria-label="入力とプレビューの切り替え">
+    <button type="button" role="tab" data-pane="form" aria-selected="true">入力</button>
+    <button type="button" role="tab" data-pane="prev" aria-selected="false">プレビュー（用紙・図面）</button>
+  </div>
   <div class="editor">
     <div class="form">
       <div class="toolbar">
-        <select id="docType" title="書類の種類">
+        <select id="docType" title="書類の種類" aria-label="書類の種類">
           <option value="road-use">道路使用許可申請書</option>
           <option value="garage">車庫証明（自動車保管場所証明申請書）</option>
         </select>
-        <button class="btn" id="btnNew">新規</button>
-        <button class="btn" id="btnSave">保存</button>
-        <button class="btn primary" id="btnPrint" title="印刷画面で「PDFに保存」を選ぶとPDFになります">PDFで保存 / 印刷</button>
+        <button type="button" class="btn" id="btnNew">新規</button>
       </div>
-      <label class="f">案件名（保存用・書類には出ません）</label>
+      <div id="draftBar"></div>
+      <div id="setupNote"></div>
+      <label class="f" for="docTitle">案件名（保存用・書類には出ません）</label>
       <input type="text" id="docTitle" placeholder="例：〇〇店 袖看板取付">
 
-      <div class="alerts" id="alerts" style="margin-top:12px"></div>
+      <div id="progress"></div>
+      <div class="alerts" id="alerts" style="margin-top:8px" role="status" aria-live="polite"></div>
       <div id="formBody"></div>
     </div>
     <div class="preview-wrap">
+      <div class="ptabs no-print" id="ptabs" role="tablist" aria-label="プレビューで見る用紙"></div>
       <div id="preview"></div>
       <div id="drawings"></div>
     </div>
@@ -300,44 +416,71 @@
 </section>
 
 <!-- ===== 一覧 ===== -->
-<section id="view-list" class="view">
+<section id="view-list" class="view" role="tabpanel" aria-labelledby="tab-list" hidden>
   <div class="list-page">
-    <div class="toolbar">
-      <input type="text" id="listSearch" placeholder="案件名・場所で検索" style="flex:1">
-      <button class="btn" id="btnExport">バックアップを書き出す</button>
-      <label class="btn">バックアップを読み込む<input type="file" id="importFile" accept=".json" hidden></label>
+    <div class="page-head">
+      <h2>保存した書類</h2>
+      <div class="meta" id="listCount" aria-live="polite"></div>
     </div>
+    <div class="list-controls">
+      <div class="list-tools">
+        <div class="search-wrap" id="searchWrap">
+          <label class="sr-only" for="listSearch">案件名・場所で検索</label>
+          <input type="search" id="listSearch" placeholder="案件名・場所で検索" autocomplete="off" enterkeyhint="search">
+          <button type="button" class="search-clear" id="btnClearSearch" aria-label="検索をクリア" title="クリア">×</button>
+        </div>
+      </div>
+      <div class="list-filters" role="group" aria-label="書類の種類で絞り込み">
+        <button type="button" class="chip" data-filter="all" aria-pressed="true">すべて</button>
+        <button type="button" class="chip" data-filter="road-use" aria-pressed="false">道路使用</button>
+        <button type="button" class="chip" data-filter="garage" aria-pressed="false">車庫証明</button>
+      </div>
+      <div class="backup-bar">
+        <p class="hint">データはこのブラウザの中だけに保存されます。別のPCや控えにはバックアップを使ってください。</p>
+        <button type="button" class="btn" id="btnExport">バックアップを書き出す</button>
+        <label class="btn">バックアップを読み込む<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+      </div>
+    </div>
+    <p class="list-status" id="listStatus" aria-live="polite"></p>
     <div id="listBody"></div>
-    <p class="hint">保存先はこのパソコンのこのブラウザの中です。別のパソコンで使うときや念のための控えは「バックアップを書き出す」でファイルにしてください。</p>
   </div>
 </section>
 
 <!-- ===== 設定 ===== -->
-<section id="view-settings" class="view">
+<section id="view-settings" class="view" role="tabpanel" aria-labelledby="tab-settings" hidden>
   <div class="settings-page">
     <div class="card">
       <h2>申請者（会社情報）</h2>
       <p class="hint">新規作成のときに申請者欄へ自動で入ります。</p>
-      <label class="f">住所</label><input type="text" id="pAddress">
-      <label class="f">氏名（法人は名称と代表者）</label><textarea id="pName" rows="2"></textarea>
-      <label class="f">電話</label><input type="tel" id="pTel">
+      <label class="f" for="pAddress">住所</label><input type="text" id="pAddress">
+      <label class="f" for="pName">氏名（法人は名称と代表者）</label><textarea id="pName" rows="2"></textarea>
+      <label class="f" for="pTel">電話</label><input type="tel" id="pTel">
     </div>
     <div class="card">
       <h2>現場責任者の登録</h2>
       <p class="hint">よく現場に出る人を登録しておくと、作成画面で選ぶだけで入ります。</p>
       <div id="managerList"></div>
-      <button class="btn small" id="btnAddManager" style="margin-top:8px">＋ 追加</button>
+      <button type="button" class="btn small" id="btnAddManager" style="margin-top:8px">＋ 追加</button>
     </div>
     <div class="card">
       <h2>いつもの申請先</h2>
-      <label class="f">警察署（新規作成のときの初期値）</label><input type="text" id="pStation" list="stationList">
-      <label class="f">印刷部数</label>
-      <select id="pCopies"><option value="1">1部</option><option value="2">2部（正・副）</option></select>
-      <p class="hint">道路使用許可申請書は通常2部（1部は許可証として返ってきます）。警察署の案内に合わせてください。</p>
+      <label class="f" for="pStation">警察署（新規作成のときの初期値）</label><input type="text" id="pStation" list="stationList">
+      <label class="f" for="pCopies">道路使用許可申請書の必要枚数（いつもの枚数）</label>
+      <input type="number" id="pCopies" min="1" max="10" step="1" inputmode="numeric">
+      <p class="hint">通常は2枚です。愛知県中警察署のときは、自動で3枚になります。</p>
     </div>
-    <button class="btn primary" id="btnSaveProfile">設定を保存</button>
+    <button type="button" class="btn primary" id="btnSaveProfile">設定を保存</button>
   </div>
 </section>
+
+<dialog id="printDlg" class="dlg no-print" aria-labelledby="printDlgTitle">
+  <h2 id="printDlgTitle">印刷の前に確かめてください</h2>
+  <div id="printDlgBody"></div>
+  <div class="btns">
+    <button type="button" class="btn" id="printBack">戻って直す</button>
+    <button type="button" class="btn primary" id="printGo">このまま印刷へ進む</button>
+  </div>
+</dialog>
 
 <datalist id="stationList">
   <option>守山警察署</option><option>千種警察署</option><option>東警察署</option><option>北警察署</option>
@@ -359,16 +502,10 @@
 const LS_DOCS = 'docmaker.docs.v1';
 const LS_PROFILE = 'docmaker.profile.v1';
 
-const DEFAULT_PROFILE = {
-  address: '愛知県名古屋市守山区菱池町6番地12号',
-  name: '株式会社ミライベクトル\n代表取締役　大平訓子',
-  tel: '052-766-7100',
-  station: '愛知県守山警察署',
-  copies: '2',
-  managers: [
-    { name: '大平典男', address: '愛知県名古屋市守山区菱池町6番地12号（株式会社ミライベクトル）', tel: '052-766-7100' },
-  ],
-};
+const LS_DRAFTS = 'docmaker.drafts.v1';   // 入力途中の下書き（保存した書類とは別に持つ）
+
+/* 会社情報のはじめの値は空（公開しているファイルに特定の会社・人の情報を入れない）。「会社情報・設定」で登録したものがブラウザに残る */
+const emptyProfile = () => ({ address: '', name: '', tel: '', station: '', copies: '2', managers: [] });
 
 /* ---------- 小道具 ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -403,8 +540,10 @@ function shrinkClass(text, limits) {
 
 /* ---------- 保存 ---------- */
 function loadProfile() {
-  try { return { ...DEFAULT_PROFILE, ...(JSON.parse(localStorage.getItem(LS_PROFILE)) || {}) }; }
-  catch { return { ...DEFAULT_PROFILE }; }
+  let p = emptyProfile();
+  try { p = { ...p, ...(JSON.parse(localStorage.getItem(LS_PROFILE)) || {}) }; } catch { /* 読めないときは空のまま */ }
+  if (!Array.isArray(p.managers)) p.managers = [];
+  return p;
 }
 function saveProfile(p) { localStorage.setItem(LS_PROFILE, JSON.stringify(p)); }
 function loadDocs() {
@@ -415,10 +554,68 @@ function saveDocs(list) { localStorage.setItem(LS_DOCS, JSON.stringify(list)); }
 /* ================================================================
    書類の種類：道路使用許可申請書（道路交通法施行規則 別記様式第六）
    ================================================================ */
+const ATT_MAP = '位置図（案内図）', ATT_PLAN = '道路使用の場所・方法を示す図面（平面図）';
+const ATT_OPTS = [['app', 'アプリで作成して添付'], ['ext', '別途用意して添付'], ['none', '添付しない']];
+const attOptions = (v) => ATT_OPTS.map(([k, n]) => `<option value="${k}"${k === v ? ' selected' : ''}>${n}</option>`).join('');
+let methodCmp = false;   // 「方法又は形態」の更新案を並べて見せているか
+
+/* 申請書の必要枚数が、いつもの枚数と違う警察署（利用者から聞いたもの。増えたらここに足す） */
+const COPIES_BY_STATION = { '愛知県中警察署': '3' };
+const copiesFor = (station) => { const t = String(station || '').trim(); return COPIES_BY_STATION[t] || COPIES_BY_STATION['愛知県' + t] || ''; };
+const copyCount = (v) => Math.max(1, Math.min(10, parseInt(v, 10) || 1));
+
 const ROAD_USE = {
   label: '道路使用許可申請書',
+  titleEx: '〇〇店 袖看板取付',
   drawings: true, placeKey: 'place',
-  onChange(k) { if (k === 'place') autoMap(); },
+  onChange(k) {
+    if (k === 'place') autoMap();
+    const d = current.data;
+    if (k === 'b_side') d.b_sideAuto = false;   // 使う所を自分で選んだら、自動では変えない
+    if (['b_side', 'b_length', 'b_width', 'b_vehicles', 'b_guards'].includes(k) && d.plan && d.plan.shapes.length) {
+      if (d.plan.auto) { const doc = current; makeDraft().then(() => { if (doc === current) { renderDrawings(); refresh(); } }); }
+      else if (k === 'b_side') toast('図面は手で直してあるので、そのままにしています。作り直すときは、安全対策図の「住所の道路に合わせて下書きを作る」を押してください。');
+    }
+    if (k === 'att_map' || k === 'att_plan') { this.normalize(current.data); renderDrawings(); }
+  },
+  need() { return { station: '警察署', purpose: '道路使用の目的', place: '場所又は区間', startDate: '開始日', endDate: '終了日', method: '方法又は形態', managerName: '現場責任者の氏名' }; },
+  pages() { return [['form', '申請書'], ['map', '位置図'], ['plan', '安全対策図']]; },
+  /* 図面の添付は3択（app：アプリで作って添付／ext：別に用意して添付／none：添付しない）。前の版のデータ（付ける・付けないのチェック）から読み替える */
+  normalize(d) {
+    if (!d.map) d.map = { on: true, lat: 35.1815, lng: 136.9066, z: 16, mlat: null, mlng: null, q: '' };
+    if (!d.plan) d.plan = { on: true, shapes: [] };
+    if (!d.copies) d.copies = '2';
+    if (!d.drawCopies) d.drawCopies = '1';
+    const A = d.attachments || [], ok = (v) => ATT_OPTS.some(o => o[0] === v);
+    if (!ok(d.att_map)) d.att_map = d.map.on ? 'app' : A.includes(ATT_MAP) ? 'ext' : 'none';
+    if (!ok(d.att_plan)) d.att_plan = d.plan.on ? 'app' : A.includes(ATT_PLAN) ? 'ext' : 'none';
+    d.attachments = A.filter(x => x !== ATT_MAP && x !== ATT_PLAN);
+    d.map.on = d.att_map === 'app'; d.plan.on = d.att_plan === 'app';
+  },
+  attachList(d) {
+    return [(d.att_map || 'app') !== 'none' && ATT_MAP, (d.att_plan || 'app') !== 'none' && ATT_PLAN,
+      ...(d.attachments || []).filter(x => x !== ATT_MAP && x !== ATT_PLAN), d.attachOther].filter(Boolean);
+  },
+  printChecks(d) { return [d.att_map === 'ext' && ATT_MAP, d.att_plan === 'ext' && ATT_PLAN].filter(Boolean); },
+  /* 「文章を作る」で使った入力の控え。あとで目的や寸法が変わったら、文章が古いかもしれないと知らせる */
+  jobOf(d) { return String(d.purpose || '').split('\n')[0].trim().replace(/[。．.]+$/, ''); },
+  methodSig(d) { return JSON.stringify([this.jobOf(d), d.b_length, d.b_width, d.b_side, d.b_vehicles, d.b_guards, (d.b_safety || []).join('|'), d.b_time]); },
+  methodStale(d) {
+    if (!String(d.method || '').trim()) return false;
+    if (d.methodSig) return d.methodSig !== this.methodSig(d);
+    // 前の版で作った文章（控えが無い）：1行目の「…、〇〇を行う。」が目的の欄と違えば古いとみなす
+    const m = /、([^、。\n]+)を行う。/.exec(String(d.method).split('\n')[0]), job = this.jobOf(d);
+    return !!(m && job && m[1] !== job);
+  },
+  onRefresh(d) {
+    const el = $('#methodStale'); if (!el) return;
+    if (!this.methodStale(d)) { methodCmp = false; el.innerHTML = ''; return; }
+    el.innerHTML = `<div class="notice warn" role="status"><b>工事内容が変わりました。</b>「方法又は形態」に前の内容が残っている可能性があります。` +
+      (methodCmp
+        ? `<div class="cmp"><div><b>いまの文章</b>${esc(d.method)}</div><div><b>更新案（いまの入力から作った文章）</b>${esc(this.buildMethod(d))}</div></div>
+           <div class="btns"><button type="button" class="btn small primary" data-ms="apply">更新案に置き換える</button><button type="button" class="btn small" data-ms="close">やめる（いまの文章のまま）</button></div>`
+        : `<div class="btns"><button type="button" class="btn small primary" data-ms="show">更新案を確認</button><button type="button" class="btn small" data-ms="ack">現在の文章を確認して使う</button></div>`) + '</div>';
+  },
   defaults(profile) {
     const m = profile.managers?.[0] || {};
     return {
@@ -433,13 +630,13 @@ const ROAD_USE = {
       startDate: '', startTime: '09:00', endDate: '', endTime: '17:00',
       periodNote: '',
       method: '',
-      b_length: '', b_width: '', b_side: '車道', b_vehicles: '高所作業車1台', b_guards: '1',
+      b_length: '', b_width: '', b_side: '車道', b_sideAuto: true, b_vehicles: '高所作業車1台', b_guards: '1',
       b_safety: ['カラーコーン', 'コーンバー', '工事中看板'],
       b_time: '',
-      attachments: ['位置図（案内図）', '道路使用の場所・方法を示す図面（平面図）'],
+      attachments: [], att_map: 'app', att_plan: 'app', methodSig: '',
       attachOther: '',
       managerAddress: m.address || '', managerName: m.name || '', managerTel: m.tel || '',
-      copies: profile.copies || '2',
+      copies: profile.copies || '2', copiesAuto: profile.copies || '2', drawCopies: '1',
     };
   },
 
@@ -528,13 +725,20 @@ const ROAD_USE = {
       </details>
       <label class="f">方法又は形態（書類に出る文章）<span class="req">必須</span></label>
       <textarea data-k="method" rows="7"></textarea>
+      <div id="methodStale"></div>
       <p class="hint">「詳細は別添図面のとおり」と書いて、図面で示すのが一般的です。</p>
     </fieldset>
 
     <fieldset>
       <legend>添付書類</legend>
+      <div class="row">
+        <div><label class="f">位置図（案内図）</label><select data-k="att_map">${attOptions('app')}</select></div>
+        <div><label class="f">現場図（平面図・安全対策図）</label><select data-k="att_plan">${attOptions('app')}</select></div>
+      </div>
+      <p class="hint">プレビューの「安全対策図」が、添付書類欄の「道路使用の場所・方法を示す図面（平面図）」にあたります。「別途用意して添付」は、添付書類欄には書きますが、このアプリからは印刷しません（ご自分で用意した図面を付けてください）。</p>
+      <label class="f">そのほかに付けるもの</label>
       <div class="checks" data-multi="attachments">
-        ${['位置図（案内図）', '道路使用の場所・方法を示す図面（平面図）', '保安設備の配置図', '工程表', '現場の写真', '道路占用許可書の写し'].map(s =>
+        ${['保安設備の配置図', '工程表', '現場の写真', '道路占用許可書の写し'].map(s =>
           `<label><input type="checkbox" value="${s}"> ${s}</label>`).join('')}
       </div>
       <label class="f">その他の添付書類</label>
@@ -553,14 +757,18 @@ const ROAD_USE = {
 
     <fieldset>
       <legend>印刷</legend>
-      <select data-k="copies"><option value="1">1部</option><option value="2">2部（正・副）</option></select>
+      <div class="row">
+        <div><label class="f">必要枚数（申請書）</label><input type="number" min="1" max="10" step="1" inputmode="numeric" data-k="copies"></div>
+        <div><label class="f">図面（位置図・安全対策図）</label><select data-k="drawCopies"><option value="1">1枚ずつ</option><option value="same">申請書と同じ枚数</option></select></div>
+      </div>
+      <p class="hint">愛知県中警察署のときは、自動で3枚になります。ほかの枚数が必要なときは、数字を直してください。</p>
     </fieldset>`;
   },
 
   buildMethod(d) {
     const lines = [];
     const L = parseFloat(d.b_length), W = parseFloat(d.b_width);
-    const job = String(d.purpose || '').split('\n')[0].trim().replace(/[。．.]+$/, '') || '看板の作業';   // 目的の欄の言葉をそのまま使う
+    const job = this.jobOf(d) || '看板の作業';   // 目的の欄の言葉をそのまま使う
     if (L > 0 && W > 0) {
       lines.push(`${d.b_side}上の延長${L}m、幅員${W}m（${Math.round(L * W * 100) / 100}㎡）を使用し、${job}を行う。`);
     } else {
@@ -578,12 +786,12 @@ const ROAD_USE = {
 
   validate(d) {
     const errs = [], warns = [];
-    const need = { station: '警察署', purpose: '道路使用の目的', place: '場所又は区間', startDate: '開始日', endDate: '終了日', method: '方法又は形態', managerName: '現場責任者の氏名' };
+    const need = this.need(d);
     const missing = Object.keys(need).filter(k => !String(d[k] || '').trim());
-    if (missing.length) errs.push('未入力：' + missing.map(k => need[k]).join('、'));
+    if (missing.length) errs.push(['未入力：' + missing.map(k => need[k]).join('、'), '_missing']);
     if (d.startDate && d.endDate) {
       const s = d.startDate + 'T' + (d.startTime || '00:00'), e = d.endDate + 'T' + (d.endTime || '23:59');
-      if (s > e) errs.push('期間の終わりが始まりより前になっています。');
+      if (s > e) errs.push(['期間の終わりが始まりより前になっています。', 'endDate']);
       const days = (new Date(d.endDate) - new Date(d.startDate)) / 86400000;
       if (days > 31) warns.push('期間が1か月を超えています。警察署によっては分けて申請するよう言われます。');
     }
@@ -591,22 +799,27 @@ const ROAD_USE = {
       const lead = (new Date(d.startDate) - new Date(d.applyDate)) / 86400000;
       if (lead < 3) warns.push(`申請日から使用開始まで${Math.max(lead, 0)}日しかありません。許可が出るまで数日かかるのが普通です。`);
     }
+    if (!/^([1-9]|10)$/.test(String(d.copies || '').trim())) errs.push(['必要枚数は1から10までの整数で入れてください。', 'copies']);
+    else if (copiesFor(d.station) && +d.copies < +copiesFor(d.station)) warns.push([`${d.station}は申請書が${copiesFor(d.station)}枚必要です（いまは${d.copies}枚）。`, 'copies']);
+    const wr = d.plan && d.plan.geo && d.plan.geo.walkRemain;
+    if (typeof wr === 'number' && wr < 1.5) warns.push(`安全対策図では、作業帯の横に残る歩道の幅が約${wr.toFixed(1)}mです。歩行者が安全に通れる幅か確かめ、足りないときは警察署に相談してください。`);
     const rem = d.plan && d.plan.geo && d.plan.geo.remain;
     if (typeof rem === 'number' && rem < 3) warns.push(`安全対策図では、作業帯の横に残る車道の幅が約${rem.toFixed(1)}mです。車が通れない幅なら、通行止めや迂回の案内が必要になります。警察署に相談してください。`);
-    if (!(d.attachments || []).length && !d.attachOther) warns.push('添付書類が選ばれていません（位置図と図面はたいてい必要です）。');
+    if (!this.attachList(d).length) warns.push(['添付書類が選ばれていません（位置図と図面はたいてい必要です）。', 'att_map']);
+    if (this.methodStale(d)) warns.push(['工事内容が変わりました。「方法又は形態」に前の内容が残っている可能性があります。文章を確かめてください。', 'method']);
+    if (d.att_plan === 'none' && /別添図面/.test(d.method || '')) warns.push(['現場図を「添付しない」にしていますが、「方法又は形態」に「別添図面のとおり」と書かれています。文章か添付の設定を確かめてください。', 'method']);
     return { errs, warns, missing };
   },
 
   render(d) {
     const GOU = { 1: '一', 2: '二', 3: '三', 4: '四' };
-    const attach = [...(d.attachments || []), ...(d.attachOther ? [d.attachOther] : [])].join('、');
+    const attach = this.attachList(d).join('、');
     // 愛知県警の様式の書き方：1行で「○年○月○日 ○時から ○年○月○日 ○時まで」、補足は下の行にかっこ書き
     const period = `<div class="period1">${wareki(d.startDate)}　${jtime(d.startTime)}から　${wareki(d.endDate)}　${jtime(d.endTime)}まで` +
       (d.periodNote ? `<div class="pn">（${esc(d.periodNote)}）</div>` : '') + '</div>';
     const tel = d.applicantTel ? `<div class="tel">（電話　${esc(d.applicantTel)}）</div>` : '';
-    const sheet = (mark) => `
-    <div class="sheet">
-      ${mark ? `<div class="copy-mark">${mark}</div>` : ''}
+    const sheet = `
+    <div class="sheet" data-pg="form">
       <div class="form-no">別記様式第六（第十条関係）</div>
       <div class="frame">
         <div class="head">
@@ -647,7 +860,7 @@ const ROAD_USE = {
         <div>${SP.repeat(4)}４　用紙の大きさは、日本産業規格Ａ列４番とする。</div>
       </div>
     </div>`;
-    return d.copies === '2' ? sheet('正') + sheet('副') : sheet('');
+    return sheet.repeat(copyCount(d.copies));
   },
 };
 
@@ -769,8 +982,32 @@ async function garageRoad(doc) {
   }
 }
 
+/* 車の大きさ（センチメートル）。用紙の4マスに入る正の整数だけを通す。切り捨て・丸めはしない */
+const DIMS = [['len', '長さ'], ['wid', '幅'], ['hgt', '高さ']];
+function carDim(v) {
+  const t = String(v ?? '').trim();
+  if (!t) return { state: 'empty' };
+  if (/^[-−]/.test(t)) return { state: 'neg', msg: 'マイナスの数は入れられません。' };
+  if (/^\d+[.．]\d*$/.test(t)) return { state: 'dec', msg: '小数は入れられません。センチメートルの整数で入れてください。' };
+  if (!/^\d+$/.test(t)) return { state: 'bad', msg: '数字だけで入れてください。' };
+  const n = Number(t);
+  if (n === 0) return { state: 'zero', msg: '0 は入れられません。' };
+  if (String(n).length > 4) return { state: 'over', msg: '4けたまでです（センチメートルで入れます。ミリメートルの値ではありませんか）。' };
+  return { state: 'ok', n };
+}
+
 const GARAGE = {
   label: '車庫証明（保管場所証明申請書）',
+  titleEx: '営業車 ハイエース 車庫証明',
+  need() { return { station: '警察署', carName: '車名', model: '型式', chassis: '車台番号', len: '長さ', wid: '幅', hgt: '高さ', applicantAddress: '申請者の住所', applicantName: '申請者の氏名', homeAddr: '使用の本拠の位置', parkAddr: '保管場所の位置' }; },
+  pages(d) { const rk = this.rightKind(d); return [['form', '申請書'], ['zu', '所在図・配置図'], ...(rk ? [['right', rk === 'jinin' ? '自認書' : '使用承諾証明書']] : [])]; },
+  onRefresh(d) {
+    for (const [k] of DIMS) {
+      const c = carDim(d[k]), el = $(`#formBody [data-k="${k}"]`), er = $(`#formBody [data-err="${k}"]`);
+      if (el) el.classList.toggle('invalid', !!c.msg);
+      if (er) er.textContent = c.msg || '';
+    }
+  },
   placeKey: 'parkAddr', sheetW: 1130,
   titleOf: (d) => [d.carName, d.applicantName.split('\n')[0]].filter(Boolean).join(' '),
   onChange(k) { if (k === 'homeAddr' || k === 'parkAddr') garageGeo(); },
@@ -809,9 +1046,9 @@ const GARAGE = {
       </div>
       <label class="f">車台番号<span class="req">必須</span></label><input type="text" data-k="chassis" placeholder="例：MXPH10-1234567">
       <div class="row">
-        <div><label class="f">長さ（cm）<span class="req">必須</span></label><input type="number" min="0" data-k="len"></div>
-        <div><label class="f">幅（cm）<span class="req">必須</span></label><input type="number" min="0" data-k="wid"></div>
-        <div><label class="f">高さ（cm）<span class="req">必須</span></label><input type="number" min="0" data-k="hgt"></div>
+        <div><label class="f">長さ（cm）<span class="req">必須</span></label><input type="number" min="1" max="9999" step="1" inputmode="numeric" data-k="len"><div class="ferr" data-err="len" role="alert"></div></div>
+        <div><label class="f">幅（cm）<span class="req">必須</span></label><input type="number" min="1" max="9999" step="1" inputmode="numeric" data-k="wid"><div class="ferr" data-err="wid" role="alert"></div></div>
+        <div><label class="f">高さ（cm）<span class="req">必須</span></label><input type="number" min="1" max="9999" step="1" inputmode="numeric" data-k="hgt"><div class="ferr" data-err="hgt" role="alert"></div></div>
       </div>
       <p class="hint">0（ゼロ）とO（オー）、1とL、2とZ の書き間違いに注意してください。</p>
     </fieldset>
@@ -914,33 +1151,34 @@ const GARAGE = {
 
   validate(d) {
     const errs = [], warns = [];
-    const need = { station: '警察署', carName: '車名', model: '型式', chassis: '車台番号', len: '長さ', wid: '幅', hgt: '高さ', applicantAddress: '申請者の住所', applicantName: '申請者の氏名', homeAddr: '使用の本拠の位置', parkAddr: '保管場所の位置' };
+    const need = this.need(d);
     const missing = Object.keys(need).filter(k => !String(d[k] || '').trim());
-    if (missing.length) errs.push('未入力：' + missing.map(k => need[k]).join('、'));
-    for (const [k, n] of [['len', '長さ'], ['wid', '幅'], ['hgt', '高さ']]) if (String(d[k] || '').length > 4) errs.push(`${n}は4けたまでです（センチメートルで入れます）。`);
-    if (parseFloat(d.len) > 1300 || parseFloat(d.wid) > 300 || parseFloat(d.hgt) > 420) warns.push('車の大きさが大きすぎます。車検証がミリメートルのときは、センチメートルに直して入れてください（例：4045mm → 404）。');
+    if (missing.length) errs.push(['未入力：' + missing.map(k => need[k]).join('、'), '_missing']);
+    const dim = {};
+    for (const [k, n] of DIMS) { const c = carDim(d[k]); dim[k] = c.state === 'ok' ? c.n : NaN; if (c.msg) errs.push([`${n}（cm）：${c.msg}　この値は用紙に出しません。`, k]); }
+    if (dim.len > 1300 || dim.wid > 300 || dim.hgt > 420) warns.push(['車の大きさが大きすぎます。車検証がミリメートルのときは、センチメートルに直して入れてください（例：4045mm → 404）。', 'len']);
     const dist = gDist(d);
     if (dist > 2000) warns.push(`使用の本拠から保管場所まで、直線で${distText(dist)}あります。2kmを超えると証明は出ません。住所と地図の印を確かめてください。`);
     const same = d.homeAddr.trim() && d.homeAddr.trim() === d.parkAddr.trim();
     if (same && d.omitMap === '付ける') warns.push('使用の本拠と保管場所が同じ場所なので、所在図は省略できます（「所在図」を「省略する」に）。');
     if (!same && d.omitMap === '省略する' && d.kind !== '代替') warns.push('所在図を省略できるのは、本拠と保管場所が同じ場所のとき、または前の車と同じ本拠・保管場所で入れ替えるときです。');
-    const L = parseFloat(d.len) / 100, W = parseFloat(d.wid) / 100, H = parseFloat(d.hgt) / 100, pl = parseFloat(d.p_len), pw = parseFloat(d.p_wid), ph = parseFloat(d.p_hgt);
+    const L = dim.len / 100, W = dim.wid / 100, H = dim.hgt / 100, pl = parseFloat(d.p_len), pw = parseFloat(d.p_wid), ph = parseFloat(d.p_hgt);
     if ((pl > 0 && L > pl) || (pw > 0 && W > pw)) warns.push(`駐車スペース（奥行${pl || '?'}m×幅${pw || '?'}m）に車（長さ${L}m×幅${W}m）が入りません。寸法を確かめてください。`);
     if (ph > 0 && H > ph) warns.push(`車の高さ（${H}m）が高さ制限（${ph}m）を超えています。`);
-    if (d.p_blank === '作る' && !(pl > 0 && pw > 0)) warns.push('配置図に駐車スペースの奥行と幅が入っていません（寸法の記入が必要です）。');
-    if (d.p_blank === '作る' && !(parseFloat(d.roadW) > 0)) warns.push('配置図に前の道路の幅が入っていません。');
-    if (d.kind === '代替' && !d.prevNo) warns.push('代替のときは、前車の登録番号を書く欄があります。');
-    if (d.roadW && d.roadW === d.roadWAuto) warns.push(`前の道路の幅 ${d.roadW}m は地図から測った目安です。現地の幅と合っているか確かめてください。`);
+    if (d.p_blank === '作る' && !(pl > 0 && pw > 0)) warns.push(['配置図に駐車スペースの奥行と幅が入っていません（寸法の記入が必要です）。', 'p_len']);
+    if (d.p_blank === '作る' && !(parseFloat(d.roadW) > 0)) warns.push(['配置図に前の道路の幅が入っていません。', 'roadW']);
+    if (d.kind === '代替' && !d.prevNo) warns.push(['代替のときは、前車の登録番号を書く欄があります。', 'prevNo']);
+    if (d.roadW && d.roadW === d.roadWAuto) warns.push([`前の道路の幅 ${d.roadW}m は地図から測った目安です。現地の幅と合っているか確かめてください。`, 'roadW']);
     return { errs, warns, missing };
   },
 
   render(d) {
-    const digits = (v) => `<span class="bx">${String(v || '').slice(-4).padStart(4, ' ').split('').map(c => `<i>${esc(c.trim())}</i>`).join('')}</span>`;
+    const digits = (v) => `<span class="bx">${(carDim(v).state === 'ok' ? String(carDim(v).n) : '').padStart(4, ' ').split('').map(c => `<i>${esc(c.trim())}</i>`).join('')}</span>`;
     const to = d.station ? `${esc(d.station)}長` : `${SP.repeat(8)}警察署長`;
     const who = (zip, addr, tel, name) => `<div class="g-who"><div class="lbl">申請者</div><div class="ks"><span>住　所</span><span>氏　名</span></div>
       <div class="g-box"><div>${zipLine(zip)}</div><div class="ad">${esc(addr)}</div><div class="tl">電話　${esc(tel)}</div><div class="nm">${esc(name)}</div></div></div>`;
     const shinsei = () => `
-    <div class="sheet land">
+    <div class="sheet land" data-pg="form">
       <div class="form-no">別記様式第１号（第１条関係）</div>
       <div class="g-frame">
         <div class="g-title">自動車保管場所証明申請書</div>
@@ -982,7 +1220,7 @@ const GARAGE = {
     </div>`;
 
     const zu = `
-    <div class="sheet land">
+    <div class="sheet land" data-pg="zu">
       <div class="dbar no-print">
         <span class="hint">所在図の印がずれているとき：</span>
         <button class="btn small ${gPin === 'home' ? 'primary' : ''}" data-gpin="home">${gPin === 'home' ? '地図をクリックしてください' : '使用の本拠の印を置き直す'}</button>
@@ -1006,7 +1244,7 @@ const GARAGE = {
 
     const jw = d.j_what || [];
     const jinin = `
-    <div class="sheet land" style="padding-top:28mm">
+    <div class="sheet land" data-pg="right" style="padding-top:28mm">
       <h3 class="g-h" style="font-weight:bold;text-decoration:underline">保管場所使用権原疎明書面（自認書）</h3>
       <div class="g-doc">
         <div style="font-size:11pt"><b>${maru('証明申請', true)}・届出</b>　に係る保管場所である　<b>${maru('土地', jw.includes('土地'))}・${maru('建物', jw.includes('建物'))}</b>　は、私（当法人）の所有であることに間違いありません。</div>
@@ -1027,7 +1265,7 @@ const GARAGE = {
 
     const ymd = (s) => s ? wareki(s) : `${SP.repeat(4)}年${SP.repeat(3)}月${SP.repeat(3)}日`;
     const shodaku = `
-    <div class="sheet land" style="padding-top:24mm">
+    <div class="sheet land" data-pg="right" style="padding-top:24mm">
       <div style="display:flex;align-items:flex-end"><h3 class="g-h" style="flex:1;font-weight:bold;letter-spacing:.35em;padding-left:40mm">保管場所使用承諾証明書</h3>
         <div style="border:1.5px solid #000;border-bottom:0;padding:1.5mm 4mm;letter-spacing:.3em">警察署長提出用</div></div>
       <table class="g-s">
@@ -1078,17 +1316,71 @@ const DOC_TYPES = { 'road-use': ROAD_USE, 'garage': GARAGE };
 let profile = loadProfile();
 let current = null;   // { id, type, title, data, updatedAt }
 let dirty = false;
+let ptab = 'all';                       // プレビューで見ている用紙
+let pane = 'form';                      // スマホ幅：入力／プレビュー
+const paneY = { form: 0, prev: 0 };
+let draftTimer = null, draftAt = null, pendingDraft = null, storeErr = '';
+let toastT = null;
+
+function toast(msg, err) {
+  const el = $('#toast'); el.textContent = msg; el.classList.toggle('err', !!err); el.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), err ? 6000 : 2200);
+}
+
+/* ---------- 下書き（入力途中の内容を、保存した書類とは別にブラウザへ残す） ---------- */
+function loadDrafts() { try { return JSON.parse(localStorage.getItem(LS_DRAFTS)) || {}; } catch { return {}; } }
+const draftSlot = (doc) => doc.id || 'new:' + doc.type;
+function dropDraft(slot) {
+  try { const all = loadDrafts(); if (slot in all) { delete all[slot]; localStorage.setItem(LS_DRAFTS, JSON.stringify(all)); } } catch { /* 消せなくても先へ進む */ }
+}
+function writeDraft() {
+  clearTimeout(draftTimer);
+  if (!current || !dirty || pendingDraft) return;
+  readForm();
+  try {
+    const all = loadDrafts(); all[draftSlot(current)] = { doc: current, at: new Date().toISOString() };
+    localStorage.setItem(LS_DRAFTS, JSON.stringify(all));
+    draftAt = new Date(); storeErr = '';
+  } catch { storeErr = '下書きを自動保存できませんでした（ブラウザの保存領域が使えません）'; }
+  showState();
+}
+function scheduleDraft() { if (!dirty || pendingDraft) return; clearTimeout(draftTimer); draftTimer = setTimeout(writeDraft, 1200); }
+/* いま開いている書類に、保存していない下書きが残っていれば知らせる（勝手には上書きしない） */
+function checkDraft() {
+  pendingDraft = null;
+  const slot = draftSlot(current), e = loadDrafts()[slot];
+  if (e && e.doc && e.doc.type === current.type && (!current.id || !current.updatedAt || e.at > current.updatedAt)) pendingDraft = { ...e, slot };
+  else if (e) dropDraft(slot);
+  renderDraftBar();
+}
+function renderDraftBar() {
+  const el = $('#draftBar'); if (!el) return;
+  if (!pendingDraft) { el.innerHTML = ''; return; }
+  const t = new Date(pendingDraft.at).toLocaleString('ja-JP', { dateStyle: 'short', timeStyle: 'short' });
+  el.innerHTML = `<div class="notice warn" role="status">保存していない下書きがあります（${esc(t)}）。復元か破棄を選ぶまで、新しい下書きは自動保存されません。
+    <div class="btns"><button type="button" class="btn small primary" data-draft="restore">下書きを復元</button><button type="button" class="btn small" data-draft="drop">破棄</button></div></div>`;
+}
+function showState() {
+  const el = $('#saveState'); if (!el || !current) return;
+  const hm = (t) => t.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+  el.classList.toggle('err', !!storeErr);
+  el.textContent = storeErr || (dirty ? (draftAt ? `未保存（下書きを自動保存 ${hm(draftAt)}）` : '未保存の変更あり') : (current.id ? '保存済み' : ''));
+}
 
 function newDoc(type = 'road-use') {
+  clearTimeout(draftTimer);
   current = { id: null, type, title: '', data: DOC_TYPES[type].defaults(profile), updatedAt: null };
-  dirty = false;
+  dirty = false; draftAt = null;
+  checkDraft();
   mountForm();
 }
 
 function mountForm() {
   const T = DOC_TYPES[current.type];
+  if (T.normalize) T.normalize(current.data);
   $('#docType').value = current.type;
   $('#docTitle').value = current.title || '';
+  $('#docTitle').placeholder = '例：' + (T.titleEx || '');
   $('#formBody').innerHTML = T.formHTML(profile);
   const d = current.data;
 
@@ -1098,7 +1390,11 @@ function mountForm() {
     const arr = d[box.dataset.multi] || [];
     box.querySelectorAll('input[type=checkbox]').forEach(cb => { cb.checked = arr.includes(cb.value); });
   });
-  planSel = null; mapMode = 'pan';
+  $('#setupNote').innerHTML = (profile.name || '').trim() || (profile.address || '').trim() ? '' :
+    `<div class="notice">申請者の住所・氏名・電話は、はじめは空欄です。「会社情報・設定」に登録しておくと、新しく作るたびに自動で入ります（登録した内容は、この端末のブラウザの中だけに残ります）。
+      <div class="btns"><button type="button" class="btn small" data-goto="settings">会社情報を登録する</button></div></div>`;
+  renderDraftBar();
+  planSel = null; mapMode = 'pan'; methodCmp = false;
   if (T.drawings) renderDrawings(); else $('#drawings').innerHTML = '';
   autoStation();
   refresh();
@@ -1144,20 +1440,78 @@ function safetyHTML(d) {
 const placeName = (place) => String(place || '').split('\n')[0].replace(/^\s*〒?\s*\d{3}-?\d{4}\s*/, '').split(/[\s　]+/).slice(1).join(' ').replace(/(地)?先$/, '').trim();
 function refresh() {
   fitPreview();
-  const T = DOC_TYPES[current.type];
+  const T = DOC_TYPES[current.type], d = current.data;
   document.body.classList.toggle('land', !!T.sheetW);   // 横向きの用紙だけの書類（印刷で白紙が付かないように）
   if (T.drawings) {
     document.querySelectorAll('#drawings .dhead').forEach(el => { el.innerHTML = drawingInfo(el.dataset.kind); });
-    { const sf = $('#planSafety'); if (sf) { const h = safetyHTML(current.data); sf.innerHTML = h; sf.style.display = h ? '' : 'none'; } }
-    const mq = $('#mapQ'); if (mq && !current.data.map.q && document.activeElement !== mq) mq.value = placeToAddress(current.data.place);
+    { const sf = $('#planSafety'); if (sf) { const h = safetyHTML(d); sf.innerHTML = h; sf.style.display = h ? '' : 'none'; } }
+    const mq = $('#mapQ'); if (mq && !d.map.q && document.activeElement !== mq) mq.value = placeToAddress(d.place);
   }
-  $('#preview').innerHTML = T.render(current.data);
-  const { errs, warns, missing } = T.validate(current.data);
+  $('#preview').innerHTML = T.render(d);
+  renderPTabs();
+  const { errs, warns, missing } = T.validate(d);
   document.querySelectorAll('#formBody [data-k]').forEach(el => el.classList.toggle('missing', missing.includes(el.dataset.k) && showMissing));
-  $('#alerts').innerHTML = (showMissing ? errs.map(e => `<div class="alert err">${esc(e)}</div>`).join('') : '') +
-    warns.map(w => `<div class="alert">${esc(w)}</div>`).join('');
-  $('#saveState').textContent = current.id ? (dirty ? '未保存の変更あり' : '保存済み') : (dirty ? '未保存' : '');
+  // 進み具合：必須項目の数、未入力の欄（押すとその欄へ）、入力の誤り、要確認
+  const need = T.need(d), keys = Object.keys(need), done = keys.length - missing.length;
+  const E = errs.map(note).filter(e => e.k !== '_missing'), W = warns.map(note);
+  const [cls, word] = missing.length ? ['todo', '未入力あり'] : E.length ? ['todo', '入力の誤りあり'] : W.length ? ['chk', '要確認あり'] : ['done', '完了'];
+  $('#progress').innerHTML = `<div class="prog"><b>必須項目 ${done}／${keys.length} 入力済み</b><span class="tag ${cls}">${word}</span></div>` +
+    (missing.length ? `<div class="todolist"><span class="tag todo">未入力</span>${missing.map(k => `<button type="button" class="jump" data-jump="${k}">${esc(need[k])}</button>`).join('')}</div>` : '');
+  $('#progShort').textContent = `必須 ${done}／${keys.length}・${word}`;
+  const row = (x, c, label) => `<div class="alert ${c}"><span class="tag ${c ? 'todo' : 'chk'}">${label}</span> ${esc(x.t)}${x.k ? `<button type="button" class="jump" data-jump="${x.k}">この欄へ</button>` : ''}</div>`;
+  $('#alerts').innerHTML = E.map(e => row(e, 'err', '入力の誤り')).join('') + W.map(w => row(w, '', '要確認')).join('');
+  if (T.onRefresh) T.onRefresh(d);
+  showState();
+  scheduleDraft();
 }
+/* validate が返す注意：文字だけ、または [文字, その欄の名前] */
+const note = (x) => Array.isArray(x) ? { t: x[0], k: x[1] } : { t: x, k: '' };
+
+/* プレビューのタブ：見る用紙を選ぶだけ（印刷はいつも全部） */
+function renderPTabs() {
+  const pages = [['all', '全ページ'], ...DOC_TYPES[current.type].pages(current.data)];
+  if (!pages.some(p => p[0] === ptab)) ptab = 'all';
+  $('#ptabs').innerHTML = pages.map(([k, n]) => `<button type="button" role="tab" data-ptab="${k}" aria-selected="${k === ptab}">${n}</button>`).join('');
+  applyPTab();
+}
+function applyPTab() {
+  document.querySelectorAll('.preview-wrap .sheet').forEach(el => el.classList.toggle('pg-hide', ptab !== 'all' && el.dataset.pg !== ptab));
+}
+$('#ptabs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ptab]'); if (!b) return;
+  ptab = b.dataset.ptab; renderPTabs(); $('.preview-wrap').scrollTop = 0;
+});
+/* スマホ幅：入力とプレビューを切り替える（それぞれのスクロール位置を覚えておく） */
+function setPane(p) {
+  if (p === pane) return;
+  paneY[pane] = window.scrollY; pane = p;
+  document.body.classList.toggle('pane-prev', p === 'prev');
+  document.querySelectorAll('.mtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.pane === p)));
+  fitPreview(); window.scrollTo(0, paneY[p]);
+}
+$('.mtabs').addEventListener('click', (e) => { const b = e.target.closest('[data-pane]'); if (b) setPane(b.dataset.pane); });
+/* その入力欄へ動いて、カーソルを置く */
+function focusField(k) {
+  const el = $(`#formBody [data-k="${k}"]`); if (!el) return;
+  setPane('form');
+  const dt = el.closest('details'); if (dt) dt.open = true;
+  el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true });
+}
+$('.form').addEventListener('click', (e) => {
+  const j = e.target.closest('[data-jump]'); if (j) { focusField(j.dataset.jump); return; }
+  const g = e.target.closest('[data-goto]'); if (g) { readForm(); switchView(g.dataset.goto); return; }
+  const b = e.target.closest('[data-draft]'); if (!b || !pendingDraft) return;
+  if (b.dataset.draft === 'restore') {
+    const e2 = pendingDraft; pendingDraft = null;
+    current = structuredClone(e2.doc); dirty = true; draftAt = new Date(e2.at); showMissing = false;
+    mountForm(); toast('下書きを復元しました');
+  } else {
+    if (!confirm('下書きを破棄します。元に戻せません。よろしいですか？')) return;
+    dropDraft(pendingDraft.slot); pendingDraft = null; renderDraftBar(); scheduleDraft();
+  }
+});
+const setHH = () => document.documentElement.style.setProperty('--hh', $('header').offsetHeight + 'px');
+setHH(); window.addEventListener('resize', setHH);
 let showMissing = false;
 
 $('#view-editor').addEventListener('input', (e) => {
@@ -1173,6 +1527,18 @@ $('#view-editor').addEventListener('change', (e) => {
 $('#preview').addEventListener('click', (e) => { const T = DOC_TYPES[current.type]; if (T.onPreviewClick) T.onPreviewClick(e); });
 
 $('#formBody').addEventListener('click', (e) => {
+  const ms = e.target.closest('[data-ms]');
+  if (ms) {   // 「方法又は形態」が古いかもしれない、の案内のボタン
+    readForm();
+    const T = DOC_TYPES[current.type], d = current.data, a = ms.dataset.ms;
+    if (a === 'show') methodCmp = true;
+    else if (a === 'close') methodCmp = false;
+    else {
+      if (a === 'apply') { d.method = T.buildMethod(d); $('#formBody [data-k="method"]').value = d.method; }
+      d.methodSig = T.methodSig(d); methodCmp = false; dirty = true;
+    }
+    refresh(); return;
+  }
   const chip = e.target.closest('.chip');
   if (chip) {
     if (chip.dataset.mgr !== undefined) {
@@ -1201,49 +1567,94 @@ $('#formBody').addEventListener('click', (e) => {
     const el = $('#formBody [data-k="method"]');
     if (el.value.trim() && !confirm('いま入っている「方法又は形態」の文章を、作り直した文章で置き換えます。よろしいですか？')) return;
     el.value = DOC_TYPES[current.type].buildMethod(current.data);
-    readForm(); dirty = true; refresh();
+    readForm(); current.data.methodSig = DOC_TYPES[current.type].methodSig(current.data); methodCmp = false; dirty = true; refresh();
   }
 });
 
-function saveCurrent() {
+function saveCurrent(quiet) {
   readForm();
-  const list = loadDocs();
-  const T0 = DOC_TYPES[current.type];
-  if (!current.title) current.title = ((T0.titleOf && T0.titleOf(current.data)) || current.data.place || '無題').split('\n')[0].slice(0, 30);
-  current.updatedAt = new Date().toISOString();
-  if (!current.id) { current.id = uid(); list.unshift(structuredClone(current)); }
-  else {
-    const i = list.findIndex(x => x.id === current.id);
-    if (i >= 0) list[i] = structuredClone(current); else list.unshift(structuredClone(current));
+  const T0 = DOC_TYPES[current.type], oldSlot = draftSlot(current);
+  const before = { id: current.id, title: current.title, updatedAt: current.updatedAt };
+  try {
+    const list = loadDocs();
+    if (!current.title) current.title = ((T0.titleOf && T0.titleOf(current.data)) || current.data.place || '無題').split('\n')[0].slice(0, 30);
+    current.updatedAt = new Date().toISOString();
+    if (!current.id) { current.id = uid(); list.unshift(structuredClone(current)); }
+    else {
+      const i = list.findIndex(x => x.id === current.id);
+      if (i >= 0) list[i] = structuredClone(current); else list.unshift(structuredClone(current));
+    }
+    saveDocs(list);
+  } catch {
+    Object.assign(current, before);
+    storeErr = '保存できませんでした。ブラウザの保存領域がいっぱいか、保存できない設定になっています。';
+    showState(); toast(storeErr, true); return false;
   }
-  saveDocs(list);
+  storeErr = ''; clearTimeout(draftTimer); draftAt = null;
+  if (!pendingDraft) { dropDraft(oldSlot); dropDraft(current.id); }
   $('#docTitle').value = current.title;
   dirty = false; refresh();
+  if (quiet !== true) toast('保存しました（この端末のブラウザの中）');
+  return true;
 }
+/* 書きかけを捨てて別の書類へ移るとき：その下書きも消す（次に開いたとき「復元しますか」と出ないように） */
+function discardDraft() { clearTimeout(draftTimer); if (dirty && !pendingDraft) dropDraft(draftSlot(current)); }
 
-$('#btnSave').onclick = saveCurrent;
+$('#btnSave').onclick = () => saveCurrent();
 $('#btnNew').onclick = () => {
   if (dirty && !confirm('保存していない変更があります。破棄して新しく作りますか？')) return;
-  showMissing = false; newDoc($('#docType').value);
+  discardDraft(); showMissing = false; newDoc($('#docType').value);
 };
-$('#docType').onchange = () => { if (!dirty || confirm('書類の種類を変えると入力中の内容は消えます。よろしいですか？')) newDoc($('#docType').value); };
-$('#btnPrint').onclick = () => {
-  readForm(); showMissing = true; refresh();
-  const { errs } = DOC_TYPES[current.type].validate(current.data);
-  if (errs.length && !confirm(errs.join('\n') + '\n\nこのまま印刷しますか？')) return;
-  saveCurrent();
+$('#docType').onchange = () => {
+  if (dirty && !confirm('書類の種類を変えると入力中の内容は消えます。よろしいですか？')) { $('#docType').value = current.type; return; }
+  discardDraft(); showMissing = false; newDoc($('#docType').value);
+};
+function addDrawCopies() {
+  if ($('#drawings .copyset')) return;
+  const d = current.data; if (!DOC_TYPES[current.type].drawings || d.drawCopies !== 'same') return;
+  const src = [...document.querySelectorAll('#drawings > .sheet:not(.off)')];
+  for (let i = 1; i < copyCount(d.copies); i++) src.forEach(el => { const c = el.cloneNode(true); c.classList.add('copyset'); $('#drawings').append(c); });
+}
+const dropDrawCopies = () => document.querySelectorAll('#drawings .copyset').forEach(el => el.remove());
+window.addEventListener('beforeprint', addDrawCopies);
+window.addEventListener('afterprint', dropDrawCopies);
+async function doPrint() {
+  if (!saveCurrent(true)) return;
+  planSel = null; if (DOC_TYPES[current.type].drawings) drawPlan();
+  addDrawCopies();   // 写した地図の画像が出そろうまで、長くても5秒待つ
+  await Promise.race([Promise.all([...document.querySelectorAll('#drawings .copyset img')].map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 5000))]);
   const oldTitle = document.title;
   document.title = `${DOC_TYPES[current.type].label}_${current.title}`;
   window.print();
-  document.title = oldTitle;
+  document.title = oldTitle; dropDrawCopies();
+}
+$('#btnPrint').onclick = () => {
+  readForm(); showMissing = true; refresh();
+  const T = DOC_TYPES[current.type], v = T.validate(current.data);
+  const E = v.errs.map(note), W = v.warns.map(note), C = T.printChecks ? T.printChecks(current.data) : [];
+  if (!E.length && !W.length && !C.length) { doPrint(); return; }
+  const ul = (a) => `<ul>${a.map(x => `<li>${esc(x.t ?? x)}</li>`).join('')}</ul>`;
+  $('#printDlgBody').innerHTML =
+    (E.length ? `<h3><span class="tag todo">未入力・入力の誤り</span></h3>${ul(E)}` : '') +
+    (W.length ? `<h3><span class="tag chk">要確認</span></h3>${ul(W)}` : '') +
+    (C.length ? `<h3><span class="tag chk">別途用意して添付する図面</span>　このアプリからは印刷されません</h3>${ul(C)}` : '');
+  const dlg = $('#printDlg');
+  if (dlg.showModal) dlg.showModal();
+  else if (confirm([...E, ...W].map(x => x.t).concat(C.map(c => '別途用意：' + c)).join('\n') + '\n\nこのまま印刷しますか？')) doPrint();
 };
-window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+$('#printBack').onclick = () => $('#printDlg').close();
+$('#printGo').onclick = () => { $('#printDlg').close(); doPrint(); };
+window.addEventListener('beforeunload', (e) => { if (dirty) { writeDraft(); e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('pagehide', () => { if (dirty) writeDraft(); });
 
 /* ---------- 一覧 ---------- */
 function renderList() {
   const q = $('#listSearch').value.trim();
-  const list = loadDocs().filter(x => !q || (x.title + (x.data.place || '') + (x.data.parkAddr || '')).includes(q));
-  if (!list.length) { $('#listBody').innerHTML = `<div class="empty">${q ? '見つかりませんでした' : 'まだ保存した書類はありません'}</div>`; return; }
+  const all = loadDocs();
+  const list = all.filter(x => (listFilter === 'all' || x.type === listFilter) && (!q || (x.title + (x.data.place || '') + (x.data.parkAddr || '')).includes(q)));
+  $('#searchWrap').classList.toggle('has-value', !!q);
+  $('#listCount').textContent = all.length ? (list.length === all.length ? `${all.length}件` : `${all.length}件中 ${list.length}件`) : '';
+  if (!list.length) { $('#listBody').innerHTML = `<div class="empty">${q || listFilter !== 'all' ? '見つかりませんでした' : 'まだ保存した書類はありません'}</div>`; return; }
   $('#listBody').innerHTML = `<table class="list"><thead><tr><th>案件名</th><th>書類</th><th>期間</th><th>警察署</th><th>更新</th><th></th></tr></thead><tbody>
     ${list.map(x => `<tr>
       <td><b>${esc(x.title)}</b><div class="hint">${esc((x.data.place || x.data.parkAddr || '').split('\n')[0])}</div></td>
@@ -1257,25 +1668,35 @@ function renderList() {
         <button class="btn small danger" data-del="${x.id}">削除</button>
       </td></tr>`).join('')}</tbody></table>`;
 }
+let listFilter = 'all';
 $('#listSearch').oninput = renderList;
+$('#btnClearSearch').onclick = () => { $('#listSearch').value = ''; renderList(); $('#listSearch').focus(); };
+document.querySelectorAll('.list-filters [data-filter]').forEach(b => b.onclick = () => {
+  listFilter = b.dataset.filter;
+  document.querySelectorAll('.list-filters [data-filter]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  renderList();
+});
 $('#listBody').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const list = loadDocs();
   if (b.dataset.open || b.dataset.dup) {
     if (dirty && !confirm('保存していない変更があります。破棄して開きますか？')) return;
+    discardDraft();
     const src = list.find(x => x.id === (b.dataset.open || b.dataset.dup));
     current = structuredClone(src);
     if (b.dataset.dup) {
       current.id = null; current.title = src.title + '（複製）';
       Object.assign(current.data, { applyDate: todayStr(), startDate: '', endDate: '' });
     }
-    dirty = !!b.dataset.dup; showMissing = false;
-    mountForm(); switchView('editor');
+    dirty = !!b.dataset.dup; showMissing = false; draftAt = null;
+    checkDraft();
+    switchView('editor');
   }
   if (b.dataset.del) {
     const x = list.find(x => x.id === b.dataset.del);
     if (!confirm(`「${x.title}」を削除します。元に戻せません。よろしいですか？`)) return;
     saveDocs(list.filter(y => y.id !== b.dataset.del));
+    dropDraft(b.dataset.del);
     if (current.id === b.dataset.del) current.id = null;
     renderList();
   }
@@ -1294,7 +1715,7 @@ $('#importFile').onchange = async (e) => {
     const list = loadDocs(); const ids = new Set(list.map(x => x.id));
     const add = j.docs.filter(x => !ids.has(x.id));
     saveDocs([...add, ...list]);
-    if (j.profile && confirm('会社情報・設定もバックアップの内容で置き換えますか？')) { profile = { ...DEFAULT_PROFILE, ...j.profile }; saveProfile(profile); }
+    if (j.profile && confirm('会社情報・設定もバックアップの内容で置き換えますか？')) { profile = { ...emptyProfile(), ...j.profile }; if (!Array.isArray(profile.managers)) profile.managers = []; saveProfile(profile); }
     alert(`${add.length}件を読み込みました（同じ書類は重複させていません）。`);
     renderList();
   } catch (err) { alert('読み込めませんでした：' + err.message); }
@@ -1315,7 +1736,7 @@ function renderSettings() {
 }
 function readSettings() {
   profile.address = $('#pAddress').value; profile.name = $('#pName').value; profile.tel = $('#pTel').value;
-  profile.station = $('#pStation').value; profile.copies = $('#pCopies').value;
+  profile.station = $('#pStation').value; profile.copies = String(copyCount($('#pCopies').value));
   document.querySelectorAll('#managerList [data-m]').forEach(el => { profile.managers[+el.dataset.m][el.dataset.mk] = el.value; });
 }
 $('#btnAddManager').onclick = () => { readSettings(); profile.managers.push({ name: '', address: '', tel: '' }); renderSettings(); };
@@ -1330,8 +1751,8 @@ $('#btnSaveProfile').onclick = () => {
 
 /* ---------- 画面切り替え ---------- */
 function switchView(v) {
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
-  document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
+  document.querySelectorAll('nav button').forEach(b => { const on = b.dataset.view === v; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
+  document.querySelectorAll('.view').forEach(s => { const on = s.id === 'view-' + v; s.classList.toggle('active', on); s.hidden = !on; });
   if (v === 'list') renderList();
   if (v === 'settings') renderSettings();
   if (v === 'editor') mountForm();
@@ -1350,11 +1771,7 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
 const MAP_W = 650, MAP_H = 800, PLAN_W = 650, PLAN_H = 640;
 let planSel = null, mapMode = 'pan', drag = null;
 
-function ensureDrawings() {
-  const d = current.data;
-  if (!d.map) d.map = { on: true, lat: 35.1815, lng: 136.9066, z: 16, mlat: null, mlng: null, q: '' };
-  if (!d.plan) d.plan = { on: true, shapes: [] };
-}
+function ensureDrawings() { ROAD_USE.normalize(current.data); }
 
 /* ---------- 位置図 ---------- */
 const lng2x = (lng, z) => (lng + 180) / 360 * 256 * 2 ** z;
@@ -1421,13 +1838,14 @@ function shapeSVG(s, sel) {
     }[s.t];
     let tx = s.x, ty = s.y, fs = 13, col = '#000';
     if (s.t === 'road' || s.t === 'walk') tx = x0 + 34;
+    if (s.t === 'car' && s.w >= 50) tx = s.x + (s.flip ? 1 : -1) * Math.min(s.w * .25, 26) / 2;   // 運転席に文字を重ねない
     if (s.t === 'work') { ty = s.y + s.h / 2 + 12; col = '#d00'; fs = 12; }
     let edge = '';
     if (s.t === 'road' || s.t === 'walk') {   // 線画：道路の端は実線、車道の中央は破線
       const ln = (y, a) => `<line x1="${x0}" y1="${y}" x2="${x0 + s.w}" y2="${y}" ${a}/>`;
       edge = s.t === 'walk' ? ln(y0, 'stroke-width="1" stroke="#999"') + ln(y0 + s.h, 'stroke-width="1" stroke="#999"') : (s.h >= 70 ? ln(s.y, 'stroke-width="2.5" stroke="#fff" stroke-dasharray="16 12"') : '');
     }
-    if (s.t === 'car' && s.w >= 50) edge = `<rect x="${x0 + s.w - Math.min(s.w * .25, 26) - 3}" y="${y0 + 3}" width="${Math.min(s.w * .25, 26)}" height="${s.h - 6}" rx="3" fill="#bcd4f0" stroke="#000"/>`;
+    if (s.t === 'car' && s.w >= 50) edge = `<rect x="${s.flip ? x0 + 3 : x0 + s.w - Math.min(s.w * .25, 26) - 3}" y="${y0 + 3}" width="${Math.min(s.w * .25, 26)}" height="${s.h - 6}" rx="3" fill="#bcd4f0" stroke="#000"/>`;
     h = `<rect x="${x0}" y="${y0}" width="${s.w}" height="${s.h}" ${st}/>` + edge + (s.text ? `<text x="${tx}" y="${ty}" font-size="${fs}" fill="${col}" ${TXT}>${esc(s.text)}</text>` : '');
     if (sel) h += `<rect x="${x0}" y="${y0}" width="${s.w}" height="${s.h}" fill="none" stroke="#0b5cad" stroke-dasharray="4 3"/><circle data-h="size" cx="${s.x + s.w / 2}" cy="${s.y + s.h / 2}" r="7" fill="#0b5cad" stroke="#fff" stroke-width="2" style="cursor:nwse-resize"/>`;
     return `<g data-id="${s.id}" data-t="${s.t}" transform="rotate(${s.rot || 0} ${s.x} ${s.y})" style="cursor:move">${h}</g>`;
@@ -1488,6 +1906,7 @@ function planDraft(d) {
   add('veh', { x1: 120, y1: 400, x2: 530, y2: 400 }); add('veh', { x1: 530, y1: 460, x2: 120, y2: 460 });
   if (L > 0) add('dim', { x1, y1: top - 14, x2, y2: top - 14, text: `${L}m` });
   if (W > 0) add('dim', { x1: x2 + 18, y1: top, x2: x2 + 18, y2: bot, text: `${W}m` });
+  const grp = uid(); S.forEach(x => { if (['work', 'car', 'cone', 'bar', 'sign', 'guard', 'dim'].includes(x.t)) x.grp = grp; });
   return S;
 }
 
@@ -1509,10 +1928,11 @@ function drawPlan() {
 function planProps() {
   const el = $('#planProps'); if (!el) return;
   const s = current.data.plan.shapes.find(s => s.id === planSel);
-  if (!s) { el.innerHTML = '<span class="hint">部品をクリック：文字・回転・削除。青い丸を引っぱる：大きさ・長さ。Deleteキーでも消せます。</span>'; return; }
+  if (!s) { el.innerHTML = '<span class="hint">作業帯（赤い斜線）を引っぱる：車やコーンもいっしょに動く。部品をクリック：文字・回転・削除。青い丸：大きさ。</span>'; return; }
   const T = PT[s.t];
   el.innerHTML = `<b>${T.n}</b>` + ('text' in s ? `<input type="text" id="ppText" value="${esc(s.text)}" placeholder="文字">` : '') +
     (T.k === 'r' ? `<label>回転 <input type="range" id="ppRot" min="-90" max="90" step="5" value="${s.rot || 0}"></label>` : '') +
+    (s.t === 'car' ? '<button class="btn small" data-act="flip">前後を逆に</button>' : '') +
     '<button class="btn small" data-act="front">前面へ</button><button class="btn small" data-act="back">背面へ</button><button class="btn small" data-act="dup">複製</button><button class="btn small danger" data-act="del">削除</button>';
 }
 function planRefresh() { drawPlan(); planProps(); const lg = $('#planLegend'); if (lg) lg.innerHTML = legendHTML(current.data.plan); const nt = $('#planNote'); if (nt) nt.textContent = planNote(current.data.plan); }
@@ -1523,9 +1943,10 @@ function renderDrawings() {
   const d = current.data, m = d.map, p = d.plan;
   const info = (kind) => `<div class="dhead" data-kind="${kind}">${drawingInfo(kind)}</div>`;
   $('#drawings').innerHTML = `
-  <div class="sheet dsheet ${m.on ? '' : 'off no-print'}">
+  <div data-pg="map" class="sheet dsheet ${m.on ? '' : 'off no-print'}">
     <div class="dbar no-print">
-      <label><input type="checkbox" id="mapOn" ${m.on ? 'checked' : ''}> 位置図を付ける</label>
+      <label>位置図：<select data-att="att_map" aria-label="位置図の添付">${attOptions(d.att_map)}</select></label>
+      ${m.on ? '' : `<b style="color:var(--warn)">${d.att_map === 'ext' ? '別に用意した図面を付けます。下の図は印刷しません' : '位置図は付けません。下の図は印刷しません'}</b>`}
       <input type="text" id="mapQ" placeholder="住所で探す（例：名古屋市守山区小幡南1丁目）" value="${esc(m.q || placeToAddress(d.place))}">
       <button class="btn small" id="mapSearch">探す</button>
       <button class="btn small" id="mapZin">＋ 拡大</button><button class="btn small" id="mapZout">－ 縮小</button>
@@ -1537,9 +1958,10 @@ function renderDrawings() {
     <div class="mapbox ${mapMode === 'pin' ? 'pinmode' : ''}" id="mapBox" style="width:${MAP_W}px;height:${MAP_H}px">${mapInner(m)}</div>
     <div class="dnote">出典：国土地理院（地理院タイル・淡色地図）</div>
   </div>
-  <div class="sheet dsheet ${p.on ? '' : 'off no-print'}">
+  <div data-pg="plan" class="sheet dsheet ${p.on ? '' : 'off no-print'}">
     <div class="dbar no-print">
-      <label><input type="checkbox" id="planOn" ${p.on ? 'checked' : ''}> 現場図を付ける</label>
+      <label>現場図（安全対策図）：<select data-att="att_plan" aria-label="現場図の添付">${attOptions(d.att_plan)}</select></label>
+      ${p.on ? '' : `<b style="color:var(--warn)">${d.att_plan === 'ext' ? '別に用意した図面を付けます。下の図は印刷しません' : '現場図は付けません。下の図は印刷しません'}</b>`}
       <button class="btn small primary" id="planDraftBtn">住所の道路に合わせて下書きを作る</button>
       ${p.geo ? `<label><input type="checkbox" id="planPhotoOn" ${p.geo.photo ? 'checked' : ''}> 航空写真を敷く</label>` : ''}
       ${Object.entries(PT).map(([t, T]) => `<button class="btn small" data-add="${t}">＋${T.n}</button>`).join('')}
@@ -1552,15 +1974,14 @@ function renderDrawings() {
     <div class="dsafe" id="planSafety"></div>
   </div>`;
   planRefresh();
+  applyPTab();
 }
 
 const DR = $('#drawings');
 DR.addEventListener('click', async (e) => {
   const t = e.target, d = current.data, m = d.map, p = d.plan;
   let mapChanged = true;
-  if (t.id === 'mapOn') m.on = t.checked;
-  else if (t.id === 'planOn') p.on = t.checked;
-  else if (t.id === 'mapZin') m.z = Math.min(20, m.z + 1);
+  if (t.id === 'mapZin') m.z = Math.min(20, m.z + 1);
   else if (t.id === 'mapZout') m.z = Math.max(5, m.z - 1);
   else if (t.id === 'mapPin') mapMode = mapMode === 'pin' ? 'pan' : 'pin';
   else if (t.id === 'mapSearch') {
@@ -1578,9 +1999,11 @@ DR.addEventListener('click', async (e) => {
       if (p.shapes.length && !confirm('いまの現場図を消して、入力内容から作り直します。よろしいですか？')) return;
       await makeDraft(); mapChanged = true;
     } else if (t.id === 'planPhotoOn') { if (p.geo) p.geo.photo = t.checked; }
-    else if (t.dataset.add) { const s = newShape(t.dataset.add); p.shapes.push(s); planSel = s.id; }
+    else if (t.dataset.add) { p.auto = false; const s = newShape(t.dataset.add); p.shapes.push(s); planSel = s.id; }
     else if (t.dataset.act) {
+      p.auto = false;
       const i = p.shapes.findIndex(s => s.id === planSel); if (i < 0) return;
+      if (t.dataset.act === 'flip') { p.shapes[i].flip = !p.shapes[i].flip; dirty = true; planRefresh(); refresh(); return; }
       const [s] = p.shapes.splice(i, 1);
       if (t.dataset.act === 'front') p.shapes.push(s);
       else if (t.dataset.act === 'back') p.shapes.unshift(s);
@@ -1592,13 +2015,20 @@ DR.addEventListener('click', async (e) => {
   if (mapChanged) renderDrawings(); else planRefresh();
   refresh();
 });
+DR.addEventListener('change', (e) => {   // 図面の添付の3択（入力欄の「添付書類」と同じ値）
+  const k = e.target.dataset.att; if (!k) return;
+  current.data[k] = e.target.value;
+  const el = $(`#formBody [data-k="${k}"]`); if (el) el.value = e.target.value;
+  ROAD_USE.normalize(current.data); dirty = true; renderDrawings(); refresh();
+});
 DR.addEventListener('input', (e) => {
+  if (e.target.dataset.att) return;
   if (e.target.id === 'mapQ') { current.data.map.q = e.target.value; return; }
   const s = current.data.plan.shapes.find(s => s.id === planSel); if (!s) return;
   if (e.target.id === 'ppText') s.text = e.target.value;
   else if (e.target.id === 'ppRot') s.rot = +e.target.value;
   else return;
-  dirty = true; drawPlan();
+  current.data.plan.auto = false; dirty = true; drawPlan();
 });
 
 function planPoint(e) {
@@ -1632,10 +2062,15 @@ DR.addEventListener('pointermove', (e) => {
     drag.x = e.clientX; drag.y = e.clientY; $('#mapBox').innerHTML = mapInner(m); return;
   }
   const s = current.data.plan.shapes.find(s => s.id === planSel); if (!s) return;
-  const pt = planPoint(e);
+  const pt = planPoint(e); drag.moved = true;
   if (drag.kind === 'move') {
-    const dx = pt.x - drag.last.x, dy = pt.y - drag.last.y;
-    if ('x1' in s) { s.x1 += dx; s.x2 += dx; s.y1 += dy; s.y2 += dy; } else { s.x += dx; s.y += dy; }
+    let dx = pt.x - drag.last.x, dy = pt.y - drag.last.y;
+    const set = s.t === 'work' && s.grp ? current.data.plan.shapes.filter(x => x.grp === s.grp) : [s];
+    const g = current.data.plan.geo;
+    if (set.length > 1 && g && g.real) {   // 実際の道路の図では道路に沿ってだけ動かす（車道の端からの位置と、残る車道幅を保つ）
+      const a = (s.rot || 0) * Math.PI / 180, k = dx * Math.cos(a) + dy * Math.sin(a); dx = k * Math.cos(a); dy = k * Math.sin(a);
+    }
+    set.forEach(x => { if ('x1' in x) { x.x1 += dx; x.x2 += dx; x.y1 += dy; x.y2 += dy; } else { x.x += dx; x.y += dy; } });
     drag.last = pt;
   } else if (drag.h === 'size') {
     const a = -(s.rot || 0) * Math.PI / 180, dx = pt.x - s.x, dy = pt.y - s.y;
@@ -1646,7 +2081,7 @@ DR.addEventListener('pointermove', (e) => {
 });
 const endDrag = () => {
   if (!drag) return;
-  const wasPlan = drag.kind !== 'map'; drag = null; dirty = true;
+  const wasPlan = drag.kind !== 'map'; if (wasPlan && drag.moved) current.data.plan.auto = false; drag = null; dirty = true;
   current.data.plan.shapes.forEach(s => { for (const k of ['x', 'y', 'w', 'h', 'x1', 'y1', 'x2', 'y2']) if (k in s) s[k] = Math.round(s[k] * 10) / 10; });
   if (wasPlan) planRefresh();
   refresh();
@@ -1655,7 +2090,7 @@ DR.addEventListener('pointerup', endDrag);
 DR.addEventListener('pointercancel', endDrag);
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Delete' || !planSel || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-  const p = current.data.plan; p.shapes = p.shapes.filter(s => s.id !== planSel); planSel = null; dirty = true; planRefresh(); refresh();
+  const p = current.data.plan; p.shapes = p.shapes.filter(s => s.id !== planSel); p.auto = false; planSel = null; dirty = true; planRefresh(); refresh();
 });
 window.addEventListener('beforeprint', () => { planSel = null; drawPlan(); });
 
@@ -1726,6 +2161,10 @@ function autoStation() {
   const d = current.data, hit = findStation(d[pk]), el = $('#formBody [data-k="station"]'), hint = $('#stationHint');
   if (hit && (!d.station || d.station === d.stationAuto || '愛知県' + d.station === hit[1])) { d.station = d.stationAuto = hit[1]; if (el) el.value = hit[1]; }
   if (!hit && d.stationAuto && d.station === d.stationAuto) { d.station = d.stationAuto = ''; if (el) el.value = ''; }
+  if (d.copiesAuto && d.copies === d.copiesAuto) {   // 必要枚数：警察署に合わせる（手で直した枚数は変えない）
+    d.copies = d.copiesAuto = copiesFor(d.station) || profile.copies || '2';
+    const ce = $('#formBody [data-k="copies"]'); if (ce) ce.value = d.copies;
+  }
   if (!hint) return;
   if (hit) {
     hint.innerHTML = `申請先：<b>${hit[1]}</b>` + (hit[2] ? `　※${hit[2]}` : '') +
@@ -1823,7 +2262,7 @@ async function planFromRoad(d) {
   let ux = r.ux, uy = r.uy; if (ux < 0 || (ux === 0 && uy < 0)) { ux = -ux; uy = -uy; }   // 道路の向き（東・北）
   let vx = -uy, vy = ux, leftIsPin = true;                                                // 申請場所の側を v の正にする
   if ((-r.px) * vx + (-r.py) * vy < 0) { vx = -vx; vy = -vy; leftIsPin = false; }
-  const side = d.b_side || '車道';
+  let side = d.b_side || '車道';
   const L = parseFloat(d.b_length) > 0 ? parseFloat(d.b_length) : 8, W = parseFloat(d.b_width) > 0 ? parseFloat(d.b_width) : 2;
 
   // 実際の幅：中心線から両側へ、道路の縁・歩道の線までを測る（交差点の中では測れないので、少しずらして試す）
@@ -1856,6 +2295,10 @@ async function planFromRoad(d) {
     }
   }
   const real = !!A, Wn = WIDTH_M[r.props.rnkWidth] || 6;
+  if (real && d.b_sideAuto) {   // 使う所を選んでいないとき：歩道に作業帯と歩行者の通り道（1.5m）が入れば歩道、入らなければ車道
+    side = A.sw - W >= 1.5 ? '歩道' : '車道'; d.b_side = side;
+    const el = $('#formBody [data-k="b_side"]'); if (el && current.data === d) el.value = side;
+  }
   if (!real) { A = { c: Wn / 2, sw: side.includes('歩道') ? 2.5 : 0 }; B = { c: Wn / 2, sw: 0 }; }
   const Wc = A.c + B.c, vc = (A.c - B.c) / 2, f1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
   // 申請場所の側の車道（中央分離帯があれば、分離帯から手前だけ）
@@ -1884,11 +2327,13 @@ async function planFromRoad(d) {
   if (A.sw) rect('note', -15, A.c + A.sw / 2, 4, 1.4, '歩道');
 
   // 作業帯：指示がなければ車道（申請場所の側の端）
-  const vz = side === '歩道' && A.sw > 0 ? A.c + W / 2 : side === '歩道及び車道' ? A.c : A.c - W / 2;
+  const vz = side === '歩道' && A.sw > 0 ? Math.max(A.c + W / 2, A.c + A.sw - W / 2) :   // 歩道では建物の側に寄せる
+     side === '歩道及び車道' ? A.c : A.c - W / 2;
   const vOut = vz - W / 2, vIn = vz + W / 2;             // 道路の中央側の辺・建物側の辺
+  const g0 = S.length;
   rect('work', 0, vz, L, W, '');
   const car = String(d.b_vehicles || '').split(/[、,]/)[0].replace(/\d+台$/, '').trim();
-  if (car) rect('car', 0, vz, Math.min(L - 1, 7), Math.max(1.2, Math.min(W - 0.4, 2.3)), car);
+  if (car) { rect('car', 0, vz, Math.min(L - 1, 7), Math.max(1.2, Math.min(W - 0.4, 2.3)), car); S[S.length - 1].flip = !leftIsPin; }   // 左側通行：車は手前の車線の進行方向を向く
   const n = Math.max(2, Math.round(L / 2));
   for (let i = 0; i <= n; i++) pt('cone', -L / 2 + L * i / n, vOut);
   pt('cone', -L / 2, vIn); pt('cone', L / 2, vIn);
@@ -1896,7 +2341,9 @@ async function planFromRoad(d) {
   if ((d.b_safety || []).includes('工事中看板')) { pt('sign', -(L / 2 + 5), vz); pt('sign', L / 2 + 5, vz); }
   const g = parseInt(d.b_guards, 10) || 0, up = leftIsPin ? -1 : 1;     // 左側通行：申請場所の側の車線は、上流が up の向き
   [[up * (L / 2 + 2.5), vz], [-up * (L / 2 + 2.5), vz], [0, vIn + 1], [0, vOut - 1.2]].slice(0, g).forEach(([u, v]) => pt('guard', u, v));
-  const pv = A.sw > 0 && vIn <= A.c + 0.01 ? A.c + A.sw / 2 : vOut - 1.1;
+  const grp = uid(); for (let i = g0; i < S.length; i++) S[i].grp = grp;   // 作業帯といっしょに動かす部品
+  const onWalk = A.sw > 0 && vOut >= A.c - 0.01;        // 作業帯がすべて歩道の上
+  const pv = onWalk ? (vOut - A.c >= 0.8 ? (A.c + vOut) / 2 : A.c - 1.1) : A.sw > 0 && vIn <= A.c + 0.01 ? A.c + A.sw / 2 : vOut - 1.1;
   line('ped', -(L / 2 + 10), pv, L / 2 + 10, pv);
   const a0 = L / 2 + 4, a1 = a0 + 11;
   const inF = (u, v) => { const p = P(u, v); return p.x > 8 && p.x < PLAN_W - 8 && p.y > 8 && p.y < PLAN_H - 8; };   // 図の枠の中か
@@ -1910,7 +2357,8 @@ async function planFromRoad(d) {
   } else line('veh', a0, vc, a1, vc);
   line('dim', -L / 2, vIn + 0.9, L / 2, vIn + 0.9, `${L}m`);
   line('dim', -up * (L / 2 + 1.3), vOut, -up * (L / 2 + 1.3), vIn, `${W}m`);
-  let remain = null;                                     // 作業帯の横に残る車道の幅
+  S.slice(-2).forEach(x => { x.grp = grp; });
+  let remain = null, walkRemain = null;                                     // 作業帯の横に残る車道の幅
   if (real) {                                            // 道路の幅（図上で測った値）
     const ud = [-(L / 2 + 8), L / 2 + 8, -(L / 2 + 4), L / 2 + 4, 0].find(u => okAt(u0 + u)) || 0;   // 幅の寸法は、まっすぐな区間に入れる
     if (inF(ud, inner)) line('dim', ud, inner, ud, A.c, `車道 ${f1(Wa)}m`);
@@ -1918,7 +2366,8 @@ async function planFromRoad(d) {
     if (B.sw && !MD && inF(ud, -B.c - B.sw)) line('dim', ud, -B.c - B.sw, ud, -B.c, `歩道 ${f1(B.sw)}m`);
     if (MD && inF(-14, (MD.hi + MD.lo) / 2)) rect('note', -14, (MD.hi + MD.lo) / 2, 6.7, 1.4, '中央分離帯');
     const used = Math.max(0, A.c - vOut);
-    if (used > 0) { remain = Math.max(0, Wa - used); rect('note', 0, vOut - Math.min(2.2, remain / 2), 12, 1.5, `残る車道幅 約${f1(remain)}m`); }
+    if (used > 0) { remain = Math.max(0, Wa - used); rect('note', 0, vOut - Math.min(2.2, remain / 2), 12, 1.5, `残る車道幅 約${f1(remain)}m`); S[S.length - 1].grp = grp; }
+    else if (onWalk) { walkRemain = vOut - A.c; rect('note', 0, vOut - Math.min(1.5, walkRemain / 2), 12, 1.5, `残る歩道幅 約${f1(walkRemain)}m`); S[S.length - 1].grp = grp; }
   }
   S.push(newShape('north', { x: 615, y: 45 }));
 
@@ -1929,7 +2378,7 @@ async function planFromRoad(d) {
     base[l.k].push(q.map(p => `${Math.round(p.x * 10) / 10},${Math.round(p.y * 10) / 10}`).join(' '));
   }
   d.plan.geo = { lat: m.mlat + cN / r.ky, lng: m.mlng + cE / r.kx, photo: false, real, base: real ? base : null,
-    remain, road: real ? `${kind}・車道幅 約${f1(Wa)}m${MD ? '（中央分離帯の手前側）' : ''}` : `${kind}・幅員 ${r.props.rnkWidth || '不明'}` };
+    remain, walkRemain, road: real ? `${kind}・車道幅 約${f1(Wa)}m${MD ? '（中央分離帯の手前側）' : ''}` : `${kind}・幅員 ${r.props.rnkWidth || '不明'}` };
   return S;
 }
 /* 道路の縁・歩道・建物の線（基盤地図情報）の下絵 */
@@ -1944,7 +2393,7 @@ async function makeDraft() {
   const d = current.data; let S = null;
   try { S = await planFromRoad(d); } catch { S = null; }
   if (!S) { d.plan.geo = null; S = planDraft(d); }
-  d.plan.shapes = S; planSel = null; dirty = true;
+  d.plan.shapes = S; d.plan.auto = true; planSel = null; dirty = true;
 }
 
 /* 航空写真の下敷き（現場図と同じ縮尺に引き伸ばす） */
