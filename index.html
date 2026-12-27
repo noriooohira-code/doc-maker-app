@@ -775,6 +775,7 @@ const ROAD_USE = {
       lines.push(`${d.b_side}上の一部を使用し、${job}を行う。`);
     }
     if (d.b_vehicles) lines.push(`使用車両等：${d.b_vehicles}`);
+    if (String(d.b_side || '').includes('歩道')) lines.push('歩道上は鉄板を敷いて養生し、舗装及び縁石を損傷しないようにする。');
     if ((d.b_safety || []).length) lines.push(`作業範囲を区画し、${d.b_safety.join('・')}を設置する。`);
     const g = parseInt(d.b_guards, 10);
     if (g > 0) lines.push(`交通誘導員${g}名を配置し、歩行者及び車両を安全に誘導する。`);
@@ -806,6 +807,7 @@ const ROAD_USE = {
     const rem = d.plan && d.plan.geo && d.plan.geo.remain;
     if (typeof rem === 'number' && rem < 3) warns.push(`安全対策図では、作業帯の横に残る車道の幅が約${rem.toFixed(1)}mです。車が通れない幅なら、通行止めや迂回の案内が必要になります。警察署に相談してください。`);
     if (!this.attachList(d).length) warns.push(['添付書類が選ばれていません（位置図と図面はたいてい必要です）。', 'att_map']);
+    if (String(d.b_side || '').includes('歩道') && String(d.method || '').trim() && !/鉄板/.test(d.method)) warns.push(['歩道を使うときは鉄板養生が必要です。「方法又は形態」に鉄板養生のことが書かれていません（「文章を作る」で入ります）。', 'method']);
     if (this.methodStale(d)) warns.push(['工事内容が変わりました。「方法又は形態」に前の内容が残っている可能性があります。文章を確かめてください。', 'method']);
     if (d.att_plan === 'none' && /別添図面/.test(d.method || '')) warns.push(['現場図を「添付しない」にしていますが、「方法又は形態」に「別添図面のとおり」と書かれています。文章か添付の設定を確かめてください。', 'method']);
     return { errs, warns, missing };
@@ -1894,7 +1896,7 @@ function planDraft(d) {
   add('north', { x: 615, y: 45 });
   const wy = side === '歩道' ? 195 : side === '歩道及び車道' ? 235 : 285;
   const wh = side === '歩道及び車道' ? 130 : 60, ww = 260, x1 = 325 - ww / 2, x2 = 325 + ww / 2, top = wy - wh / 2, bot = wy + wh / 2;
-  add('work', { x: 325, y: wy, w: ww, h: wh, text: L > 0 && W > 0 ? `作業帯　${L}m×${W}m` : '作業帯' });
+  add('work', { x: 325, y: wy, w: ww, h: wh, text: (L > 0 && W > 0 ? `作業帯　${L}m×${W}m` : '作業帯') + (side.includes('歩道') ? '（鉄板養生）' : '') });
   const car = String(d.b_vehicles || '').split(/[、,]/)[0].replace(/\d+台$/, '').trim();
   if (car) add('car', { x: 325, y: wy, w: 120, h: Math.min(wh - 14, 44), text: car });
   for (let i = 0; i <= 5; i++) { add('cone', { x: x1 + ww * i / 5, y: bot }); if (i === 0 || i === 5) add('cone', { x: x1 + ww * i / 5, y: top }); }
@@ -2331,7 +2333,7 @@ async function planFromRoad(d) {
      side === '歩道及び車道' ? A.c : A.c - W / 2;
   const vOut = vz - W / 2, vIn = vz + W / 2;             // 道路の中央側の辺・建物側の辺
   const g0 = S.length;
-  rect('work', 0, vz, L, W, '');
+  rect('work', 0, vz, L, W, side.includes('歩道') ? '鉄板養生' : '');
   const car = String(d.b_vehicles || '').split(/[、,]/)[0].replace(/\d+台$/, '').trim();
   if (car) { rect('car', 0, vz, Math.min(L - 1, 7), Math.max(1.2, Math.min(W - 0.4, 2.3)), car); S[S.length - 1].flip = !leftIsPin; }   // 左側通行：車は手前の車線の進行方向を向く
   const n = Math.max(2, Math.round(L / 2));
@@ -2355,7 +2357,7 @@ async function planFromRoad(d) {
     const a = leftIsPin ? [a0, a1] : [a1, a0];
     line('veh', a[0], vc + Wc / 4, a[1], vc + Wc / 4); line('veh', a[1], vc - Wc / 4, a[0], vc - Wc / 4);
   } else line('veh', a0, vc, a1, vc);
-  line('dim', -L / 2, vIn + 0.9, L / 2, vIn + 0.9, `${L}m`);
+  { const o = side.includes('歩道') ? 2.1 : 0.9; line('dim', -L / 2, vIn + o, L / 2, vIn + o, `${L}m`); }
   line('dim', -up * (L / 2 + 1.3), vOut, -up * (L / 2 + 1.3), vIn, `${W}m`);
   S.slice(-2).forEach(x => { x.grp = grp; });
   let remain = null, walkRemain = null;                                     // 作業帯の横に残る車道の幅
