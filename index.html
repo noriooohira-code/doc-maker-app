@@ -504,8 +504,17 @@ const LS_PROFILE = 'docmaker.profile.v1';
 
 const LS_DRAFTS = 'docmaker.drafts.v1';   // 入力途中の下書き（保存した書類とは別に持つ）
 
-/* 会社情報のはじめの値は空（公開しているファイルに特定の会社・人の情報を入れない）。「会社情報・設定」で登録したものがブラウザに残る */
-const emptyProfile = () => ({ address: '', name: '', tel: '', station: '', copies: '2', managers: [] });
+/* 会社情報のはじめの値。いまは自社（ミライベクトル）で使うための値を入れてある。ほかの会社に配るときは空に戻す。「会社情報・設定」で保存した内容があれば、そちらを使う */
+const emptyProfile = () => ({
+  address: '愛知県名古屋市守山区菱池町6番地12号',
+  name: '株式会社ミライベクトル\n代表取締役　大平訓子',
+  tel: '052-766-7100',
+  station: '愛知県守山警察署',
+  copies: '2',
+  managers: [
+    { name: '大平典男', address: '愛知県名古屋市守山区菱池町6番地12号（株式会社ミライベクトル）', tel: '052-766-7100' },
+  ],
+});
 
 /* ---------- 小道具 ---------- */
 const $ = (s, el = document) => el.querySelector(s);
